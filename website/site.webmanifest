@@ -21,7 +21,7 @@
       "purpose": "any"
     },
     {
-      "src": "assets/mark.svg",
+      "src": "favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"

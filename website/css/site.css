@@ -1319,6 +1319,12 @@ h2 {
 
 .phone-wrap--help {
   --screen-w: 178px;
+  perspective: none;
+}
+
+.phone-wrap--help .phone-shadow {
+  --sh-x: 0;
+  --sh-y: 16;
 }
 
 .phone-wrap--land {
@@ -1354,8 +1360,7 @@ h2 {
 }
 
 .phone-rig--help {
-  transform: rotateY(10deg) rotateX(4deg) rotateZ(0.8deg);
-  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: none;
 }
 
 .phone-rig--land {

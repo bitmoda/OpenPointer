@@ -444,49 +444,34 @@
   const helpReticle = document.getElementById("help-reticle");
   const helpReticle2 = document.getElementById("help-reticle-2");
   const helpCaption = document.getElementById("help-caption");
-  const helpRig = document.getElementById("help-rig");
   const defaultCaption = helpCaption ? helpCaption.textContent : "";
 
   /* Coordinates matched to 1206x2622 help-portrait-light/dark.png */
   const regions = {
     air: {
       primary: { left: 4, top: 15.8, width: 92, height: 7.4 },
-      ry: 8,
-      rx: 6,
     },
     touch: {
       primary: { left: 4, top: 23, width: 92, height: 22.8 },
       secondary: { left: 73, top: 61, width: 23, height: 27.5 },
-      ry: 9,
-      rx: 5,
     },
     dictate: {
       primary: { left: 10.5, top: 82.5, width: 26.5, height: 14.5 },
       secondary: { left: 49.5, top: 83.2, width: 13.5, height: 12 },
-      ry: 13,
-      rx: 3,
     },
     keyboard: {
       primary: { left: 4, top: 61, width: 32, height: 5.5 },
       secondary: { left: 53.5, top: 71.5, width: 15, height: 12.2 },
-      ry: 14,
-      rx: 4,
     },
     zoom: {
       primary: { left: 37, top: 83, width: 13.5, height: 12.2 },
-      ry: 10,
-      rx: 3,
     },
     apps: {
       primary: { left: 75, top: 83, width: 14.2, height: 12.2 },
       secondary: { left: 4, top: 66.5, width: 26, height: 5.5 },
-      ry: 7,
-      rx: 3,
     },
     switcher: {
       primary: { left: 20, top: 71.5, width: 34, height: 12.2 },
-      ry: 10,
-      rx: 4,
     },
   };
 
@@ -506,12 +491,11 @@
   }
 
   function showRegion(item) {
-    if (!helpReticle || !helpCaption || !helpRig) return;
+    if (!helpReticle || !helpCaption) return;
     if (!item) {
       placeReticle(helpReticle, null);
       placeReticle(helpReticle2, null);
       helpCaption.textContent = defaultCaption;
-      helpRig.style.transform = "";
       controlItems.forEach((el) => el.classList.remove("is-active"));
       return;
     }
@@ -523,10 +507,6 @@
     placeReticle(helpReticle, spec.primary);
     placeReticle(helpReticle2, spec.secondary || null);
     helpCaption.textContent = item.dataset.note || defaultCaption;
-
-    if (!reducedMotion.matches) {
-      helpRig.style.transform = `rotateY(${spec.ry}deg) rotateX(${spec.rx}deg) rotateZ(0.4deg)`;
-    }
   }
 
   controlItems.forEach((item) => {
