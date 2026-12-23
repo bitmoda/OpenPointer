@@ -14,13 +14,18 @@
   <link rel="stylesheet" href="/css/site.css">
   <style>
     .not-found {
+      position: relative;
+      overflow: hidden;
       min-height: 100svh;
       display: grid;
       place-items: center;
       padding: 48px 24px;
       text-align: center;
+      background: var(--lab-bg);
     }
     .not-found-inner {
+      position: relative;
+      z-index: 1;
       max-width: 440px;
       display: grid;
       justify-items: center;
@@ -32,12 +37,16 @@
       letter-spacing: -0.03em;
     }
     .not-found p {
-      color: var(--muted);
+      color: var(--lab-muted);
     }
   </style>
 </head>
 <body>
   <main class="not-found">
+    <div class="hero-backdrop" aria-hidden="true">
+      <div class="glass-caustics"></div>
+      <div class="glass-sheen"></div>
+    </div>
     <div class="not-found-inner">
       <a class="wordmark" href="/">
         <img src="/assets/mark.svg" alt="" width="24" height="24">

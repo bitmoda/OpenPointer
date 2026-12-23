@@ -147,8 +147,8 @@
   <main id="main">
     <section class="hero" aria-labelledby="hero-heading">
       <div class="hero-backdrop" aria-hidden="true">
-        <div class="lab-chamber"></div>
-        <div class="hero-matrix"></div>
+        <div class="glass-caustics"></div>
+        <div class="glass-sheen"></div>
       </div>
 
       <div class="shell hero-inner">
@@ -197,10 +197,11 @@
                   <stop offset="0%" stop-color="var(--lab-stand-top)" />
                   <stop offset="100%" stop-color="var(--lab-stand-bot)" />
                 </linearGradient>
-                <linearGradient id="lab-floor-grad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="var(--lab-floor)" stop-opacity="0.95" />
-                  <stop offset="100%" stop-color="var(--lab-floor)" stop-opacity="0" />
-                </linearGradient>
+                <radialGradient id="lab-floor-grad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="var(--lab-shadow-color)" stop-opacity="0.14" />
+                  <stop offset="55%" stop-color="var(--lab-shadow-color)" stop-opacity="0.05" />
+                  <stop offset="100%" stop-color="var(--lab-shadow-color)" stop-opacity="0" />
+                </radialGradient>
                 <filter id="lab-elev" x="-8%" y="-8%" width="116%" height="126%">
                   <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="var(--lab-shadow-color)" flood-opacity="0.16" />
                 </filter>
@@ -209,16 +210,9 @@
                 </filter>
               </defs>
 
-              <!-- Minimal architectural chamber geometry (hairlines, no heavy box) -->
+              <!-- Soft contact shadow & minimal telemetry -->
               <g class="lab-arch">
-                <polygon class="lab-floor" points="28,334 632,334 656,448 4,448" fill="url(#lab-floor-grad)" />
-                <line class="lab-horizon" x1="28" y1="334" x2="632" y2="334" />
-                <line class="lab-seam" x1="178" y1="16" x2="178" y2="334" />
-                <line class="lab-seam" x1="330" y1="16" x2="330" y2="334" />
-                <line class="lab-seam" x1="482" y1="16" x2="482" y2="334" />
-                <line class="lab-seam" x1="178" y1="334" x2="132" y2="444" />
-                <line class="lab-seam" x1="330" y1="334" x2="330" y2="444" />
-                <line class="lab-seam" x1="482" y1="334" x2="528" y2="444" />
+                <ellipse class="lab-floor" cx="330" cy="352" rx="190" ry="18" fill="url(#lab-floor-grad)" />
 
                 <!-- Precision registration hairlines -->
                 <path class="lab-tick" d="M 52 24 h 8 M 56 20 v 8" />
@@ -553,6 +547,11 @@
     </section>
 
     <section class="orientation" id="orientation" aria-labelledby="orientation-heading">
+      <div class="hero-backdrop hero-backdrop--subtle" aria-hidden="true">
+        <div class="glass-caustics"></div>
+        <div class="glass-sheen"></div>
+      </div>
+
       <div class="shell">
         <div class="orientation-head">
           <h2 id="orientation-heading">Turn it sideways.</h2>

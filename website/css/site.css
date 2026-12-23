@@ -43,14 +43,21 @@
   --ti-shadow-core: rgba(17, 20, 28, 0.14);
   --island-ring: rgba(255, 255, 255, 0.08);
 
-  /* White-Lab / Precision Optical Hero tokens (Light mode) */
-  --lab-bg: radial-gradient(ellipse 76% 86% at 68% 42%, #ffffff 0%, #f4f6f9 58%, #eaeff5 100%);
-  --lab-grid: rgba(17, 24, 39, 0.045);
-  --lab-dot: rgba(17, 24, 39, 0.13);
-  --lab-seam: rgba(17, 24, 39, 0.09);
-  --lab-floor: #dde3ec;
+  /* White & Blue Glass Gradient & Optical Stage tokens (Light mode) */
+  --lab-bg: linear-gradient(138deg, #ffffff 0%, #f5f9ff 36%, #e6f1fe 72%, #d8e9fc 100%);
+  --glass-glow-a: rgba(98, 168, 240, 0.36);
+  --glass-glow-b: rgba(147, 197, 253, 0.34);
+  --glass-glow-c: rgba(255, 255, 255, 0.96);
+  --glass-glow-d: rgba(98, 168, 240, 0.22);
+  --glass-sheen: linear-gradient(
+    122deg,
+    rgba(255, 255, 255, 0.68) 0%,
+    rgba(255, 255, 255, 0.04) 35%,
+    rgba(255, 255, 255, 0.44) 55%,
+    rgba(255, 255, 255, 0) 76%
+  );
   --lab-ink: #111111;
-  --lab-muted: #5a6370;
+  --lab-muted: #505b6b;
   --lab-bezel: #16181d;
   --lab-bezel-stroke: rgba(17, 24, 39, 0.22);
   --lab-stand-top: #cfd5df;
@@ -96,14 +103,21 @@
     --ti-shadow-core: rgba(0, 0, 0, 0.48);
     --island-ring: rgba(255, 255, 255, 0.18);
 
-    /* Stealth-Lab / Precision Optical Hero tokens (Dark mode) */
-    --lab-bg: radial-gradient(ellipse 76% 86% at 68% 42%, #11151e 0%, #080a0f 58%, #040508 100%);
-    --lab-grid: rgba(255, 255, 255, 0.04);
-    --lab-dot: rgba(255, 255, 255, 0.11);
-    --lab-seam: rgba(255, 255, 255, 0.09);
-    --lab-floor: #141a26;
+    /* Blue & Obsidian Glass Gradient & Optical Stage tokens (Dark mode) */
+    --lab-bg: linear-gradient(138deg, #03050a 0%, #070e1c 38%, #0b182e 74%, #060c18 100%);
+    --glass-glow-a: rgba(98, 168, 240, 0.32);
+    --glass-glow-b: rgba(45, 118, 214, 0.28);
+    --glass-glow-c: rgba(186, 222, 255, 0.14);
+    --glass-glow-d: rgba(98, 168, 240, 0.2);
+    --glass-sheen: linear-gradient(
+      122deg,
+      rgba(206, 232, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0) 35%,
+      rgba(147, 197, 253, 0.1) 55%,
+      rgba(255, 255, 255, 0) 76%
+    );
     --lab-ink: #ffffff;
-    --lab-muted: #98a3b4;
+    --lab-muted: #9aa7ba;
     --lab-bezel: #07090e;
     --lab-bezel-stroke: rgba(255, 255, 255, 0.24);
     --lab-stand-top: #262e3d;
@@ -148,13 +162,20 @@
   --ti-shadow-core: rgba(0, 0, 0, 0.48);
   --island-ring: rgba(255, 255, 255, 0.18);
 
-  --lab-bg: radial-gradient(ellipse 76% 86% at 68% 42%, #11151e 0%, #080a0f 58%, #040508 100%);
-  --lab-grid: rgba(255, 255, 255, 0.04);
-  --lab-dot: rgba(255, 255, 255, 0.11);
-  --lab-seam: rgba(255, 255, 255, 0.09);
-  --lab-floor: #141a26;
+  --lab-bg: linear-gradient(138deg, #03050a 0%, #070e1c 38%, #0b182e 74%, #060c18 100%);
+  --glass-glow-a: rgba(98, 168, 240, 0.32);
+  --glass-glow-b: rgba(45, 118, 214, 0.28);
+  --glass-glow-c: rgba(186, 222, 255, 0.14);
+  --glass-glow-d: rgba(98, 168, 240, 0.2);
+  --glass-sheen: linear-gradient(
+    122deg,
+    rgba(206, 232, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0) 35%,
+    rgba(147, 197, 253, 0.1) 55%,
+    rgba(255, 255, 255, 0) 76%
+  );
   --lab-ink: #ffffff;
-  --lab-muted: #98a3b4;
+  --lab-muted: #9aa7ba;
   --lab-bezel: #07090e;
   --lab-bezel-stroke: rgba(255, 255, 255, 0.24);
   --lab-stand-top: #262e3d;
@@ -355,7 +376,7 @@ section[id] {
   background: var(--ink);
 }
 
-/* Band 1: White-Lab / Portal graphic hero with dot-matrix grid & real device screenshot */
+/* Band 1: White & blue glass gradient hero & real device animation */
 .hero {
   position: relative;
   overflow: hidden;
@@ -371,26 +392,23 @@ section[id] {
   overflow: hidden;
 }
 
-/* Architectural Aperture-style white-lab wall tile grid */
-.lab-chamber {
+/* Soft luminous glass caustic pools */
+.glass-caustics {
   position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(to right, var(--lab-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--lab-grid) 1px, transparent 1px);
-  background-size: 72px 72px;
+  inset: -14%;
+  background:
+    radial-gradient(ellipse 58% 54% at 84% 18%, var(--glass-glow-a) 0%, transparent 66%),
+    radial-gradient(ellipse 54% 52% at 16% 86%, var(--glass-glow-b) 0%, transparent 64%),
+    radial-gradient(ellipse 48% 46% at 82% 88%, var(--glass-glow-d) 0%, transparent 62%),
+    radial-gradient(ellipse 52% 44% at 24% 24%, var(--glass-glow-c) 0%, transparent 64%);
+  filter: blur(36px);
 }
 
-/* Signature 4px dot-matrix grid across the hero */
-.hero-matrix {
+/* Diagonal curved-glass specular reflection sheen */
+.glass-sheen {
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(
-    circle at 1.5px 1.5px,
-    var(--lab-dot) 0.9px,
-    transparent 1.1px
-  );
-  background-size: 4px 4px;
+  background: var(--glass-sheen);
 }
 
 .hero-inner {
@@ -503,28 +521,12 @@ h1 {
   text-underline-offset: 4px;
 }
 
-/* ---- Precision White-Lab Animated Demo Stage ---- */
+/* ---- Precision Optical Animated Demo Stage ---- */
 .lab-stage {
   position: relative;
   width: 100%;
   aspect-ratio: 660 / 460;
   display: block;
-}
-
-/* Subtle dot-matrix texture continuity over the graphic display */
-.lab-stage::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 2;
-  background-image: radial-gradient(
-    circle at 1.5px 1.5px,
-    var(--lab-dot) 0.7px,
-    transparent 0.9px
-  );
-  background-size: 4px 4px;
-  opacity: 0.36;
 }
 
 .lab-svg {
@@ -534,16 +536,6 @@ h1 {
   height: 100%;
   display: block;
   overflow: visible;
-}
-
-.lab-seam {
-  stroke: var(--lab-seam);
-  stroke-width: 0.75;
-}
-
-.lab-horizon {
-  stroke: var(--lab-seam);
-  stroke-width: 1;
 }
 
 .lab-tick {
@@ -1066,10 +1058,21 @@ h2 {
 
 /* Band 3: Landscape hardware study */
 .orientation {
+  position: relative;
+  overflow: hidden;
   padding: 96px 0;
-  background: var(--surface);
+  background: var(--lab-bg);
   border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--rule);
+}
+
+.orientation > .shell {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-backdrop--subtle .glass-caustics {
+  opacity: 0.72;
 }
 
 .orientation-head {
