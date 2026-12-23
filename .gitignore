@@ -1,0 +1,9 @@
+# MacOS Finder settings
+**/.DS_Store
+
+# Python
+**/__pycache__/
+*.py[cod]
+
+# VS Code
+/.vscode/**

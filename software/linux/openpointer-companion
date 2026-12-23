@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+if [[ -d "$ROOT/openpointer" ]]; then
+  export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}"
+elif [[ -d "$ROOT/../lib/openpointer-companion/openpointer" ]]; then
+  export PYTHONPATH="$ROOT/../lib/openpointer-companion${PYTHONPATH:+:$PYTHONPATH}"
+fi
+
+runtime="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+export XDG_RUNTIME_DIR="$runtime"
+if [[ -z "${DBUS_SESSION_BUS_ADDRESS:-}" && -S "$runtime/bus" ]]; then
+  export DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus"
+fi
+if [[ -z "${WAYLAND_DISPLAY:-}" && -S "$runtime/wayland-0" ]]; then
+  export WAYLAND_DISPLAY="wayland-0"
+fi
+if [[ -z "${DISPLAY:-}" ]]; then
+  export DISPLAY=":0"
+fi
+if [[ -z "${XAUTHORITY:-}" ]]; then
+  if [[ -f "$HOME/.Xauthority" ]]; then
+    export XAUTHORITY="$HOME/.Xauthority"
+  else
+    auth="$(ls -1 "$runtime"/.mutter-Xwaylandauth.* 2>/dev/null | tail -n 1 || true)"
+    if [[ -n "$auth" ]]; then
+      export XAUTHORITY="$auth"
+    fi
+  fi
+fi
+export GDK_BACKEND="${GDK_BACKEND:-x11}"
+exec python3 -m openpointer "$@"

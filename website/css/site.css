@@ -1,0 +1,1779 @@
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("../assets/fonts/InstrumentSans-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("../assets/fonts/InstrumentSans-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+  --blue: #62a8f0;
+  --blue-ink: #226ab5;
+  --blue-tint: rgba(98, 168, 240, 0.14);
+  --field: #ffffff;
+  --surface: #f7f8fb;
+  --surface-strong: #eef1f6;
+  --ink: #111111;
+  --muted: #5c6570;
+  --rule: #e1e5ec;
+  --rule-strong: #cfd6e0;
+  --bar-bg: rgba(255, 255, 255, 0.9);
+  --foot-bg: #111111;
+  --foot-ink: #ffffff;
+  --foot-muted: #b8b8b8;
+  --foot-rule: #24262b;
+
+  /* Black Titanium iPhone 17 Pro (Light mode) */
+  --ti-front: linear-gradient(155deg, #52555f 0%, #24262c 22%, #131418 68%, #393c44 100%);
+  --ti-chamfer: linear-gradient(160deg, #5e626d 0%, #2a2d34 38%, #1a1c21 72%, #454952 100%);
+  --ti-side: linear-gradient(180deg, #43464f 0%, #1d1f24 14%, #353941 38%, #191b1f 62%, #2d3038 84%, #3f434c 100%);
+  --ti-back: #0f1013;
+  --ti-rim: rgba(255, 255, 255, 0.24);
+  --ti-btn: linear-gradient(180deg, #555963, #202228 52%, #3d4049);
+  --ti-shadow: rgba(17, 20, 28, 0.24);
+  --ti-shadow-core: rgba(17, 20, 28, 0.14);
+  --island-ring: rgba(255, 255, 255, 0.08);
+
+  /* White-Lab / Precision Optical Hero tokens (Light mode) */
+  --lab-bg: radial-gradient(ellipse 76% 86% at 68% 42%, #ffffff 0%, #f4f6f9 58%, #eaeff5 100%);
+  --lab-grid: rgba(17, 24, 39, 0.045);
+  --lab-dot: rgba(17, 24, 39, 0.13);
+  --lab-seam: rgba(17, 24, 39, 0.09);
+  --lab-floor: #dde3ec;
+  --lab-ink: #111111;
+  --lab-muted: #5a6370;
+  --lab-bezel: #16181d;
+  --lab-bezel-stroke: rgba(17, 24, 39, 0.22);
+  --lab-stand-top: #cfd5df;
+  --lab-stand-bot: #e3e7ee;
+  --lab-stand-foot: #bcc4d0;
+  --lab-screen: #f7f9fc;
+  --lab-pane: #ffffff;
+  --lab-pane-stroke: #dde3ec;
+  --lab-card: #fbfcfe;
+  --lab-card-stroke: #e2e7ef;
+  --lab-bar-strong: #1c222c;
+  --lab-bar-muted: #b7c1cf;
+  --lab-bar-hair: #d4dce7;
+  --lab-shadow: rgba(15, 23, 42, 0.12);
+  --lab-shadow-color: #0f172a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --blue-ink: #7bb9f6;
+    --blue-tint: rgba(98, 168, 240, 0.18);
+    --field: #000000;
+    --surface: #0b0c0f;
+    --surface-strong: #15181e;
+    --ink: #ffffff;
+    --muted: #b8b8b8;
+    --rule: #202329;
+    --rule-strong: #323741;
+    --bar-bg: rgba(0, 0, 0, 0.86);
+    --foot-bg: #000000;
+    --foot-ink: #ffffff;
+    --foot-muted: #b8b8b8;
+    --foot-rule: #202329;
+
+    /* Silver Titanium iPhone 17 Pro with jet-black front glass (Dark mode) */
+    --ti-front: linear-gradient(155deg, #ffffff 0%, #d8dce3 20%, #a9b0bc 60%, #f1f4f8 100%);
+    --ti-chamfer: linear-gradient(160deg, #ffffff 0%, #dfe3ea 36%, #b5bcc8 74%, #f4f6fa 100%);
+    --ti-side: linear-gradient(180deg, #f5f7fa 0%, #b4bac6 15%, #e8ebf1 40%, #8f96a4 64%, #cfd4de 84%, #eef1f6 100%);
+    --ti-back: #8a919e;
+    --ti-rim: rgba(255, 255, 255, 0.72);
+    --ti-btn: linear-gradient(180deg, #ffffff, #a7aeb9 52%, #e4e8ef);
+    --ti-shadow: rgba(0, 0, 0, 0.7);
+    --ti-shadow-core: rgba(0, 0, 0, 0.48);
+    --island-ring: rgba(255, 255, 255, 0.18);
+
+    /* Stealth-Lab / Precision Optical Hero tokens (Dark mode) */
+    --lab-bg: radial-gradient(ellipse 76% 86% at 68% 42%, #11151e 0%, #080a0f 58%, #040508 100%);
+    --lab-grid: rgba(255, 255, 255, 0.04);
+    --lab-dot: rgba(255, 255, 255, 0.11);
+    --lab-seam: rgba(255, 255, 255, 0.09);
+    --lab-floor: #141a26;
+    --lab-ink: #ffffff;
+    --lab-muted: #98a3b4;
+    --lab-bezel: #07090e;
+    --lab-bezel-stroke: rgba(255, 255, 255, 0.24);
+    --lab-stand-top: #262e3d;
+    --lab-stand-bot: #161b26;
+    --lab-stand-foot: #2d3647;
+    --lab-screen: #0d1119;
+    --lab-pane: #121722;
+    --lab-pane-stroke: #242d3d;
+    --lab-card: #0e131c;
+    --lab-card-stroke: #202837;
+    --lab-bar-strong: #d8e0ec;
+    --lab-bar-muted: #4b576d;
+    --lab-bar-hair: #2b3446;
+    --lab-shadow: rgba(0, 0, 0, 0.62);
+    --lab-shadow-color: #000000;
+  }
+}
+
+:root[data-theme="dark"] {
+  --blue-ink: #7bb9f6;
+  --blue-tint: rgba(98, 168, 240, 0.18);
+  --field: #000000;
+  --surface: #0b0c0f;
+  --surface-strong: #15181e;
+  --ink: #ffffff;
+  --muted: #b8b8b8;
+  --rule: #202329;
+  --rule-strong: #323741;
+  --bar-bg: rgba(0, 0, 0, 0.86);
+  --foot-bg: #000000;
+  --foot-ink: #ffffff;
+  --foot-muted: #b8b8b8;
+  --foot-rule: #202329;
+
+  --ti-front: linear-gradient(155deg, #ffffff 0%, #d8dce3 20%, #a9b0bc 60%, #f1f4f8 100%);
+  --ti-chamfer: linear-gradient(160deg, #ffffff 0%, #dfe3ea 36%, #b5bcc8 74%, #f4f6fa 100%);
+  --ti-side: linear-gradient(180deg, #f5f7fa 0%, #b4bac6 15%, #e8ebf1 40%, #8f96a4 64%, #cfd4de 84%, #eef1f6 100%);
+  --ti-back: #8a919e;
+  --ti-rim: rgba(255, 255, 255, 0.72);
+  --ti-btn: linear-gradient(180deg, #ffffff, #a7aeb9 52%, #e4e8ef);
+  --ti-shadow: rgba(0, 0, 0, 0.7);
+  --ti-shadow-core: rgba(0, 0, 0, 0.48);
+  --island-ring: rgba(255, 255, 255, 0.18);
+
+  --lab-bg: radial-gradient(ellipse 76% 86% at 68% 42%, #11151e 0%, #080a0f 58%, #040508 100%);
+  --lab-grid: rgba(255, 255, 255, 0.04);
+  --lab-dot: rgba(255, 255, 255, 0.11);
+  --lab-seam: rgba(255, 255, 255, 0.09);
+  --lab-floor: #141a26;
+  --lab-ink: #ffffff;
+  --lab-muted: #98a3b4;
+  --lab-bezel: #07090e;
+  --lab-bezel-stroke: rgba(255, 255, 255, 0.24);
+  --lab-stand-top: #262e3d;
+  --lab-stand-bot: #161b26;
+  --lab-stand-foot: #2d3647;
+  --lab-screen: #0d1119;
+  --lab-pane: #121722;
+  --lab-pane-stroke: #242d3d;
+  --lab-card: #0e131c;
+  --lab-card-stroke: #202837;
+  --lab-bar-strong: #d8e0ec;
+  --lab-bar-muted: #4b576d;
+  --lab-bar-hair: #2b3446;
+  --lab-shadow: rgba(0, 0, 0, 0.62);
+  --lab-shadow-color: #000000;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--field);
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--field);
+  color: var(--ink);
+  font-family: "Instrument Sans", sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: rgba(98, 168, 240, 0.28);
+}
+
+section[id] {
+  scroll-margin-top: 64px;
+}
+
+.skip {
+  position: absolute;
+  left: 16px;
+  top: -48px;
+  z-index: 50;
+  padding: 8px 14px;
+  background: var(--ink);
+  color: var(--field);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.skip:focus {
+  top: 12px;
+}
+
+.shell {
+  width: min(1248px, calc(100% - 48px));
+  margin: 0 auto;
+}
+
+/* Top bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--bar-bg);
+  border-bottom: 1px solid var(--rule);
+  backdrop-filter: saturate(180%) blur(16px);
+}
+
+.topbar-grid {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 24px;
+  min-height: 54px;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+
+.topbar-meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: -0.005em;
+  padding-left: 20px;
+  border-left: 1px solid var(--rule);
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.topnav {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.topnav a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 54px;
+  transition: color 140ms ease;
+}
+
+.topnav a:hover,
+.topnav a.is-current {
+  color: var(--ink);
+}
+
+.topnav a.is-current::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--blue);
+}
+
+.theme-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 10px;
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease;
+}
+
+.theme-btn:hover {
+  border-color: var(--rule-strong);
+  color: var(--ink);
+}
+
+.theme-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, var(--ink) 50%, var(--field) 50%);
+  border: 1px solid var(--ink);
+}
+
+:root[data-theme="light"] .theme-dot {
+  background: var(--field);
+}
+
+:root[data-theme="dark"] .theme-dot {
+  background: var(--ink);
+}
+
+/* Band 1: White-Lab / Portal graphic hero with dot-matrix grid & real device screenshot */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--lab-bg);
+  color: var(--lab-ink);
+  border-bottom: 1px solid var(--rule);
+}
+
+.hero-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Architectural Aperture-style white-lab wall tile grid */
+.lab-chamber {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--lab-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--lab-grid) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+/* Signature 4px dot-matrix grid across the hero */
+.hero-matrix {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    circle at 1.5px 1.5px,
+    var(--lab-dot) 0.9px,
+    transparent 1.1px
+  );
+  background-size: 4px 4px;
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 1;
+  min-height: clamp(580px, calc(100svh - 55px), 710px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 28px 0 0;
+  gap: 42px;
+}
+
+.hero-stage-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 4.7fr) minmax(0, 6.3fr);
+  align-items: center;
+  gap: 36px;
+  margin: auto 0;
+  padding-bottom: 36px;
+}
+
+.hero-body {
+  max-width: 500px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.hero-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+  color: var(--lab-ink);
+  font-weight: 600;
+  font-size: clamp(28px, 2.7vw, 38px);
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.hero-mark {
+  display: block;
+  flex: none;
+  width: clamp(38px, 3.5vw, 48px);
+  height: clamp(38px, 3.5vw, 48px);
+}
+
+h1 {
+  margin: 0;
+  color: var(--lab-ink);
+  font-size: clamp(38px, 4.4vw, 62px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.043em;
+  max-width: 11.2ch;
+}
+
+.proposition {
+  margin: 18px 0 0;
+  font-size: clamp(17px, 1.4vw, 19.5px);
+  line-height: 1.45;
+  letter-spacing: -0.012em;
+  color: var(--lab-muted);
+  max-width: 36ch;
+}
+
+.opening-actions {
+  margin-top: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 22px;
+}
+
+.action-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  min-height: 46px;
+  padding: 0 18px;
+  background: var(--blue);
+  color: #111111;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 2px;
+  transition: filter 140ms ease;
+}
+
+.action-primary:hover {
+  filter: brightness(0.95);
+}
+
+.action-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--blue-ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.action-link--hero {
+  color: var(--blue-ink);
+}
+
+.action-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---- Precision White-Lab Animated Demo Stage ---- */
+.lab-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 660 / 460;
+  display: block;
+}
+
+/* Subtle dot-matrix texture continuity over the graphic display */
+.lab-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background-image: radial-gradient(
+    circle at 1.5px 1.5px,
+    var(--lab-dot) 0.7px,
+    transparent 0.9px
+  );
+  background-size: 4px 4px;
+  opacity: 0.36;
+}
+
+.lab-svg {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.lab-seam {
+  stroke: var(--lab-seam);
+  stroke-width: 0.75;
+}
+
+.lab-horizon {
+  stroke: var(--lab-seam);
+  stroke-width: 1;
+}
+
+.lab-tick {
+  stroke: var(--lab-muted);
+  stroke-width: 0.9;
+  opacity: 0.55;
+}
+
+.lab-status-dot {
+  fill: var(--blue);
+}
+
+.lab-telemetry-text {
+  fill: var(--lab-muted);
+  font-family: "Instrument Sans", sans-serif;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+
+.lab-step {
+  fill: var(--lab-bar-hair);
+  transition: fill 200ms ease;
+}
+
+.lab-step.is-active {
+  fill: var(--blue);
+}
+
+.lab-cast-shadow {
+  fill: var(--lab-shadow);
+}
+
+.lab-stand-neck {
+  stroke: none;
+}
+
+.lab-stand-foot {
+  fill: var(--lab-stand-foot);
+  stroke: none;
+}
+
+.lab-bezel-outer {
+  fill: var(--lab-bezel);
+  stroke: var(--lab-bezel-stroke);
+  stroke-width: 0.9;
+}
+
+.lab-screen-bg {
+  fill: var(--lab-screen);
+}
+
+.lab-screen-rule {
+  stroke: var(--lab-pane-stroke);
+  stroke-width: 0.85;
+}
+
+.lab-pane-frame {
+  fill: var(--lab-pane);
+  stroke: var(--lab-pane-stroke);
+  stroke-width: 1;
+}
+
+.lab-pane-rule {
+  stroke: var(--lab-pane-stroke);
+  stroke-width: 0.85;
+}
+
+.lab-card-bg {
+  fill: var(--lab-card);
+  stroke: var(--lab-card-stroke);
+  stroke-width: 0.9;
+  transition: fill 180ms ease, stroke 180ms ease;
+}
+
+.lab-card.is-focus .lab-card-bg,
+.lab-card.is-selected .lab-card-bg {
+  stroke: var(--blue);
+  stroke-width: 1.1;
+  fill: var(--blue-tint);
+}
+
+.lab-card-brackets {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 1.4;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.lab-card.is-focus .lab-card-brackets,
+.lab-card.is-selected .lab-card-brackets {
+  opacity: 1;
+}
+
+.lab-card-ring {
+  fill: none;
+  stroke: var(--lab-bar-muted);
+  stroke-width: 1;
+  transition: stroke 180ms ease;
+}
+
+.lab-card.is-selected .lab-card-ring {
+  stroke: var(--blue);
+}
+
+.lab-card-dot {
+  fill: var(--lab-bar-muted);
+  transition: fill 180ms ease;
+}
+
+.lab-card.is-selected .lab-card-dot {
+  fill: var(--blue);
+}
+
+.lab-card-cross {
+  stroke: var(--lab-bar-hair);
+  stroke-width: 0.9;
+  transition: stroke 180ms ease;
+}
+
+.lab-card.is-selected .lab-card-cross {
+  stroke: var(--blue);
+}
+
+.lab-bar-strong {
+  fill: var(--lab-bar-strong);
+}
+
+.lab-bar-muted {
+  fill: var(--lab-bar-muted);
+}
+
+.lab-bar-hair {
+  fill: var(--lab-bar-hair);
+}
+
+.lab-card-meter-track {
+  fill: var(--lab-bar-hair);
+}
+
+.lab-card-meter-fill {
+  fill: var(--blue);
+  transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lab-card-badge {
+  fill: transparent;
+  stroke: var(--lab-bar-hair);
+  stroke-width: 1;
+  transition: fill 180ms ease, stroke 180ms ease;
+}
+
+.lab-card.is-selected .lab-card-badge {
+  fill: var(--blue);
+  stroke: var(--blue);
+}
+
+.lab-micro-grid {
+  stroke: var(--lab-card-stroke);
+  stroke-width: 0.65;
+}
+
+.lab-micro-wave {
+  fill: none;
+  stroke: var(--lab-ink);
+  stroke-width: 1.15;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.lab-micro-wave--zoom {
+  stroke: var(--blue-ink);
+  stroke-width: 1.35;
+}
+
+.lab-micro-node {
+  fill: var(--lab-pane);
+  stroke: var(--lab-ink);
+  stroke-width: 1;
+}
+
+.lab-micro-node--accent {
+  fill: var(--blue);
+  stroke: var(--lab-ink);
+}
+
+.lab-row-rule {
+  stroke: var(--lab-card-stroke);
+  stroke-width: 0.75;
+}
+
+.lab-row-index {
+  fill: var(--lab-bar-hair);
+}
+
+.lab-row-index--blue {
+  fill: var(--blue);
+}
+
+.lab-scrollbar-track {
+  fill: var(--lab-bar-hair);
+}
+
+.lab-scrollbar-thumb {
+  fill: var(--blue);
+}
+
+/* Real OpenPointer Circular Zoom Lens (matches ScreenLens.swift) */
+.lab-lens-glass {
+  fill: var(--lab-screen);
+  stroke: none;
+}
+
+.lab-lens-outer-rim {
+  fill: none;
+  stroke: rgba(15, 23, 42, 0.24);
+  stroke-width: 1;
+}
+
+.lab-lens-ring {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.92);
+  stroke-width: 2;
+}
+
+.lab-lens-aim-rim {
+  fill: none;
+  stroke: rgba(15, 23, 42, 0.36);
+  stroke-width: 1;
+}
+
+.lab-lens-aim {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.92);
+  stroke-width: 1.5;
+}
+
+/* Hairline click pulse */
+.lab-ripple {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 1.25;
+}
+
+/* Hairline optical aiming vector */
+.lab-beam-glow {
+  stroke: var(--blue);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  opacity: 0.12;
+}
+
+.lab-beam {
+  stroke: var(--blue);
+  stroke-width: 1.05;
+  stroke-dasharray: 2.5 4.5;
+  stroke-linecap: round;
+  opacity: 0.9;
+}
+
+.lab-beam-origin {
+  fill: var(--blue);
+}
+
+/* Precision pointer cursor */
+.lab-cursor-halo {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 0.9;
+  opacity: 0.75;
+  transition: opacity 140ms ease;
+}
+
+.lab-cursor.is-zooming .lab-cursor-halo {
+  opacity: 0;
+}
+
+.lab-cursor-arrow {
+  fill: var(--lab-ink);
+  stroke: var(--lab-pane);
+  stroke-width: 1.1;
+  stroke-linejoin: miter;
+}
+
+/* Foreground 3D iPhone 17 Pro pitched forward pointing AT the monitor (first-person POV) */
+.lab-phone-anchor {
+  position: absolute;
+  left: 50%;
+  bottom: -8%;
+  transform: translateX(-50%);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.phone-wrap--lab {
+  --screen-w: clamp(124px, 11vw, 152px);
+  perspective: 820px;
+  perspective-origin: 50% 22%;
+}
+
+.phone-rig--lab {
+  transform-origin: 50% 82%;
+  transform: rotateZ(0deg) rotateX(46deg) rotateY(0deg);
+}
+
+.phone-shadow--lab {
+  --sh-x: 0;
+  --sh-y: 34;
+  transform: translate(calc(var(--sh-x) * var(--px)), calc(var(--sh-y) * var(--px))) rotateX(68deg) scale(1.06, 0.72);
+}
+
+.lab-aim-tip {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+/* Precision hairline touch reticle on real app screenshot */
+.lab-touch {
+  position: absolute;
+  left: 50%;
+  top: 48.5%;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%) scale(1);
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.lab-touch.is-on {
+  opacity: 1;
+}
+
+.lab-touch-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.25px solid var(--blue);
+  background: rgba(98, 168, 240, 0.12);
+}
+
+.lab-touch-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--blue);
+}
+
+.hero-ledger {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--rule);
+}
+
+.hero-ledger-item {
+  padding: 16px 24px 18px 0;
+  border-right: 1px solid var(--rule);
+}
+
+.hero-ledger-item:not(:first-child) {
+  padding-left: 24px;
+}
+
+.hero-ledger-item:last-child {
+  padding-right: 0;
+  border-right: 0;
+}
+
+.hero-ledger-item dt {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--lab-muted);
+}
+
+.hero-ledger-item dd {
+  margin: 5px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--lab-ink);
+}
+
+/* Band 2: Controls sticky specimen + Swiss ruled index */
+.controls {
+  padding: 96px 0;
+}
+
+.controls-split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 64px;
+  align-items: start;
+}
+
+.controls-sticky {
+  position: sticky;
+  top: 78px;
+}
+
+h2 {
+  margin: 0;
+  font-size: clamp(28px, 3.2vw, 40px);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+}
+
+.controls-intro p {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+  max-width: 38ch;
+}
+
+.help-stage {
+  margin-top: 22px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  display: grid;
+  grid-template-rows: 1fr auto;
+}
+
+.help-stage-canvas {
+  padding: 22px 18px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.help-stage-bar {
+  padding: 12px 18px;
+  border-top: 1px solid var(--rule);
+  background: var(--field);
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+}
+
+.caption {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.controls-index {
+  border-top: 1px solid var(--rule);
+  margin-left: -18px;
+}
+
+.control-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 188px minmax(0, 1fr);
+  gap: 24px;
+  padding: 26px 16px 26px 18px;
+  border-bottom: 1px solid var(--rule);
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.control-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -1px;
+  bottom: -1px;
+  width: 2px;
+  background: var(--blue);
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.control-item h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  transition: color 160ms ease;
+}
+
+.control-item p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.control-item:hover,
+.control-item:focus-visible,
+.control-item.is-active {
+  background: var(--surface);
+  border-bottom-color: var(--rule-strong);
+}
+
+.control-item:hover::before,
+.control-item:focus-visible::before,
+.control-item.is-active::before {
+  opacity: 1;
+}
+
+.control-item:hover h3,
+.control-item:focus-visible h3,
+.control-item.is-active h3 {
+  color: var(--blue-ink);
+}
+
+/* Band 3: Landscape hardware study */
+.orientation {
+  padding: 96px 0;
+  background: var(--surface);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.orientation-head {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 64px;
+  align-items: end;
+}
+
+.orientation-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.55;
+  max-width: 52ch;
+}
+
+.land-stage {
+  margin: 52px 0 48px;
+  display: flex;
+  justify-content: center;
+  padding: 24px 12px 32px;
+}
+
+.notes-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.note {
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+}
+
+.note h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.note p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* Band 4: Pairing & local architecture */
+.pairing {
+  padding: 96px 0 108px;
+}
+
+.pairing-split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 64px;
+  align-items: start;
+}
+
+.pairing-copy p {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.6;
+  max-width: 42ch;
+}
+
+.signal-path {
+  position: relative;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.signal-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  column-gap: 14px;
+  padding-bottom: 22px;
+}
+
+.signal-step:last-child {
+  padding-bottom: 0;
+}
+
+.signal-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 8.5px;
+  top: 11px;
+  bottom: -6px;
+  width: 1px;
+  background: var(--rule-strong);
+}
+
+.signal-dot {
+  position: relative;
+  z-index: 1;
+  width: 10px;
+  height: 10px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 0 3px var(--field);
+  justify-self: center;
+}
+
+.signal-body strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.signal-body span {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.signal-tag {
+  grid-column: 2;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--blue-ink);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 1px solid var(--ink);
+  font-size: 14px;
+}
+
+.spec-table tbody tr {
+  transition: background-color 140ms ease;
+}
+
+.spec-table tbody tr:hover {
+  background: var(--surface);
+}
+
+.spec-table th,
+.spec-table td {
+  padding: 14px 12px 14px 6px;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.spec-table thead th {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.spec-table tbody th {
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.spec-table tbody td {
+  color: var(--muted);
+}
+
+.pairing-notes {
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+}
+
+/* Footer */
+.colophon {
+  background: var(--foot-bg);
+  color: var(--foot-muted);
+  border-top: 1px solid var(--foot-rule);
+}
+
+.colophon-grid {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 16px 28px;
+  padding: 32px 0;
+  font-size: 14px;
+}
+
+.colophon-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--foot-ink);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.colophon-slogan {
+  margin: 0;
+}
+
+.colophon-nav {
+  display: flex;
+  gap: 20px;
+}
+
+.colophon-nav a:hover {
+  color: var(--foot-ink);
+}
+
+/* ==========================================================================
+   iPhone 17 Pro 3D Hardware Model
+   Exact concentric geometry:
+     Active OLED display:  402 x 874 pt, radius 62 pt
+     Obsidian glass bezel: 420 x 892 pt (+9 pt border), radius 71 pt
+     Titanium chassis:     431 x 903 pt (+5.5 pt lip), radius 76.5 pt
+   No filter on preserve-3d container so extrusion stays truly 3D and
+   screenshots remain razor-sharp at native resolution.
+   ========================================================================== */
+
+.phone-wrap {
+  --screen-w: 214px;
+  --px: calc(var(--screen-w) / 402);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1600px;
+  perspective-origin: 50% 48%;
+}
+
+.phone-wrap--help {
+  --screen-w: 178px;
+}
+
+.phone-wrap--land {
+  --screen-w: 292px;
+}
+
+.phone-shadow {
+  --sh-x: 22;
+  --sh-y: 28;
+  position: absolute;
+  width: calc(360 * var(--px));
+  height: calc(740 * var(--px));
+  border-radius: calc(80 * var(--px));
+  background: radial-gradient(ellipse at 50% 50%, var(--ti-shadow) 0%, var(--ti-shadow-core) 45%, transparent 74%);
+  transform: translate(calc(var(--sh-x) * var(--px)), calc(var(--sh-y) * var(--px))) scale(1.06);
+  filter: blur(22px);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.phone-shadow--land {
+  --sh-x: 12;
+  --sh-y: 34;
+  width: calc(800 * var(--px));
+  height: calc(340 * var(--px));
+  transform: translate(calc(var(--sh-x) * var(--px)), calc(var(--sh-y) * var(--px))) scale(1.04);
+}
+
+.phone-rig {
+  transform-style: preserve-3d;
+  transform: rotateY(-14deg) rotateX(6deg) rotateZ(-1.2deg);
+  will-change: transform;
+}
+
+.phone-rig--help {
+  transform: rotateY(10deg) rotateX(4deg) rotateZ(0.8deg);
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.phone-rig--land {
+  transform: rotateX(10deg) rotateY(-5deg) rotateZ(0.5deg);
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.phone {
+  position: relative;
+  width: calc(431 * var(--px));
+  height: calc(903 * var(--px));
+  border-radius: calc(76.5 * var(--px));
+  transform-style: preserve-3d;
+}
+
+.phone--land {
+  width: calc(903 * var(--px));
+  height: calc(431 * var(--px));
+}
+
+.phone-depth {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.phone-depth i {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(76.5 * var(--px));
+  background: var(--ti-side);
+  transform: translateZ(calc(var(--i) * -2.3 * var(--px)));
+}
+
+.phone-depth i:nth-child(-n+2) {
+  background: var(--ti-chamfer);
+  box-shadow: inset 0 0 0 1px var(--ti-rim);
+}
+
+.phone-depth i:last-child {
+  background: var(--ti-back);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+.phone-face {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(76.5 * var(--px));
+  background: var(--ti-front);
+  box-shadow:
+    inset 0 0 0 1px var(--ti-rim),
+    inset 0 0 0 calc(2.5 * var(--px)) rgba(0, 0, 0, 0.22);
+  transform: translateZ(calc(0.5 * var(--px)));
+  transform-style: preserve-3d;
+}
+
+.phone-glass {
+  position: absolute;
+  inset: calc(5.5 * var(--px));
+  border-radius: calc(71 * var(--px));
+  background: #050507;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.phone-display {
+  position: absolute;
+  inset: calc(9 * var(--px));
+  border-radius: calc(62 * var(--px));
+  overflow: hidden;
+  background: #000000;
+}
+
+.phone-display picture,
+.phone-display img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 150ms ease;
+}
+
+.phone-display.is-switching img {
+  opacity: 0;
+}
+
+.phone-sheen {
+  --sheen-deg: 118deg;
+  --sheen-pos: 22%;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    var(--sheen-deg),
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.03) var(--sheen-pos),
+    transparent calc(var(--sheen-pos) + 18%),
+    transparent 78%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+  opacity: 0.72;
+}
+
+/* Dynamic Island: exact iPhone 17 Pro 126 x 37 pt at 11 pt from top */
+.phone-island {
+  position: absolute;
+  top: calc(11 * var(--px));
+  left: 50%;
+  width: calc(126 * var(--px));
+  height: calc(37 * var(--px));
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: #050507;
+  box-shadow: inset 0 0 0 1px var(--island-ring);
+  pointer-events: none;
+}
+
+.phone-island::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: calc(11 * var(--px));
+  width: calc(14 * var(--px));
+  height: calc(14 * var(--px));
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #5b7599 0%, #172030 48%, #07090d 72%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.phone-island--baked {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--island-ring);
+}
+
+.phone-island--land {
+  top: 50%;
+  left: calc(11 * var(--px));
+  width: calc(37 * var(--px));
+  height: calc(126 * var(--px));
+  transform: translateY(-50%);
+}
+
+.phone-island--land::after {
+  top: auto;
+  right: auto;
+  bottom: calc(11 * var(--px));
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* Physical 3D titanium buttons along chassis mid-plane */
+.hw {
+  position: absolute;
+  background: var(--ti-btn);
+  box-shadow: inset 0 0 0 0.75px var(--ti-rim);
+  transform: translateZ(calc(-18 * var(--px)));
+  pointer-events: none;
+}
+
+.phone--portrait .hw-action,
+.phone--portrait .hw-vol-up,
+.phone--portrait .hw-vol-down {
+  left: calc(-3 * var(--px));
+  width: calc(3.8 * var(--px));
+  border-radius: calc(2 * var(--px)) 0 0 calc(2 * var(--px));
+}
+
+.phone--portrait .hw-action { top: 17%; height: 4.1%; }
+.phone--portrait .hw-vol-up { top: 23.8%; height: 7.3%; }
+.phone--portrait .hw-vol-down { top: 32.8%; height: 7.3%; }
+
+.phone--portrait .hw-side,
+.phone--portrait .hw-cam {
+  right: calc(-3 * var(--px));
+  width: calc(3.8 * var(--px));
+  border-radius: 0 calc(2 * var(--px)) calc(2 * var(--px)) 0;
+}
+
+.phone--portrait .hw-side { top: 26%; height: 10.8%; }
+.phone--portrait .hw-cam { right: calc(-1.4 * var(--px)); width: calc(2.2 * var(--px)); top: 56%; height: 7.4%; }
+
+/* Landscape-left: Dynamic Island on left -> Side/Camera on TOP, Action/Volume on BOTTOM */
+.phone--land .hw-side,
+.phone--land .hw-cam {
+  top: calc(-3 * var(--px));
+  height: calc(3.8 * var(--px));
+  border-radius: calc(2 * var(--px)) calc(2 * var(--px)) 0 0;
+}
+
+.phone--land .hw-side { left: 26%; width: 10.8%; }
+.phone--land .hw-cam { top: calc(-1.4 * var(--px)); height: calc(2.2 * var(--px)); left: 56%; width: 7.4%; }
+
+.phone--land .hw-action,
+.phone--land .hw-vol-up,
+.phone--land .hw-vol-down {
+  bottom: calc(-3 * var(--px));
+  height: calc(3.8 * var(--px));
+  border-radius: 0 0 calc(2 * var(--px)) calc(2 * var(--px));
+}
+
+.phone--land .hw-action { left: 17%; width: 4.1%; }
+.phone--land .hw-vol-up { left: 23.8%; width: 7.3%; }
+.phone--land .hw-vol-down { left: 32.8%; width: 7.3%; }
+
+/* Precision interactive reticle on Help specimen (hidden until row hover/focus) */
+.reticle {
+  position: absolute;
+  left: 5%;
+  top: 16%;
+  width: 90%;
+  height: 10%;
+  border: 1.5px solid var(--blue);
+  background: var(--blue-tint);
+  border-radius: 8px;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 180ms ease,
+    left 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    top 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reticle.is-visible {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .phone-rig,
+  .phone-rig--help,
+  .phone-rig--land,
+  .reticle {
+    transition: none;
+  }
+}
+
+/* Responsive breakpoints */
+@media (max-width: 1024px) {
+  .topbar-meta {
+    display: none;
+  }
+
+  .topbar-grid {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+  }
+
+  .hero-inner {
+    min-height: auto;
+    padding-top: 36px;
+    gap: 44px;
+  }
+
+  .hero-stage-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding-bottom: 32px;
+  }
+
+  .lab-stage {
+    max-width: 640px;
+  }
+
+  .phone-wrap--lab {
+    --screen-w: clamp(118px, 22vw, 152px);
+  }
+
+  .hero-ledger {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-ledger-item,
+  .hero-ledger-item:not(:first-child) {
+    padding: 13px 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .hero-ledger-item:last-child {
+    border-bottom: 0;
+    padding-bottom: 18px;
+  }
+
+  .controls-split,
+  .orientation-head,
+  .pairing-split {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .controls-sticky {
+    position: static;
+  }
+
+  .controls-index {
+    margin-left: 0;
+  }
+
+  .phone-wrap--land {
+    --screen-w: min(240px, 34vw);
+  }
+
+  .notes-row,
+  .pairing-notes {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+@media (max-width: 680px) {
+  .shell {
+    width: min(1248px, calc(100% - 32px));
+  }
+
+  .topbar-grid {
+    gap: 10px;
+  }
+
+  .wordmark {
+    font-size: 14px;
+    gap: 7px;
+  }
+
+  .topbar-right {
+    gap: 10px;
+  }
+
+  .topnav {
+    gap: 12px;
+    font-size: 12.5px;
+  }
+
+  .theme-btn {
+    width: 30px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .theme-label {
+    display: none;
+  }
+
+  .hero-inner {
+    padding-top: 28px;
+    gap: 36px;
+  }
+
+  .hero-lockup {
+    gap: 11px;
+    margin-bottom: 14px;
+    font-size: 28px;
+  }
+
+  .hero-mark {
+    width: 36px;
+    height: 36px;
+  }
+
+  .phone-wrap--lab {
+    --screen-w: min(100px, 24vw);
+  }
+
+  .lab-phone-anchor {
+    bottom: -9%;
+  }
+
+  .lab-touch {
+    width: 20px;
+    height: 20px;
+  }
+
+  .lab-touch-core {
+    width: 6px;
+    height: 6px;
+  }
+
+  .phone-wrap--help {
+    --screen-w: min(224px, 60vw);
+  }
+
+  .phone-wrap--land {
+    --screen-w: min(142px, 33vw);
+  }
+
+  .controls,
+  .orientation,
+  .pairing {
+    padding: 64px 0;
+  }
+
+  .control-item {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 20px 12px 20px 14px;
+    margin-left: 0;
+  }
+
+  .spec-table thead {
+    display: none;
+  }
+
+  .spec-table tbody tr {
+    display: grid;
+    grid-template-columns: 1fr;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .spec-table tbody th,
+  .spec-table tbody td {
+    padding: 2px 0;
+    border: 0;
+  }
+
+  .colophon-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}

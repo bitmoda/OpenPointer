@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.OpenPointer" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F7F8FB</item>
+        <item name="android:statusBarColor">#F7F8FB</item>
+        <item name="android:navigationBarColor">#F7F8FB</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

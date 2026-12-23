@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+>
+  <url>
+    <loc>https://openpointer.org/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://openpointer.org/assets/og-card.png</image:loc>
+      <image:title>OpenPointer multimodal computer remote</image:title>
+      <image:caption>OpenPointer turning an iPhone into a multimodal computer remote for Mac, Windows, and Linux.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://openpointer.org/assets/screens/portrait-idle-light.png</image:loc>
+      <image:title>OpenPointer portrait remote interface</image:title>
+      <image:caption>OpenPointer remote in portrait mode with touchpad, dictation, zoom lens, and app controls.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://openpointer.org/assets/screens/help-portrait-light.png</image:loc>
+      <image:title>OpenPointer built-in help overlay</image:title>
+      <image:caption>Built-in help overlay labeling every gesture and control on the phone.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://openpointer.org/assets/screens/landscape-idle-light.png</image:loc>
+      <image:title>OpenPointer landscape remote interface</image:title>
+      <image:caption>OpenPointer remote in landscape mode with perimeter controls arranged around the center touchpad.</image:caption>
+    </image:image>
+  </url>
+</urlset>

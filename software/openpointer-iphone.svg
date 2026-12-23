@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="438" viewBox="0 0 960 438" role="img" aria-labelledby="title desc">
+  <title id="title">OpenPointer system</title>
+  <desc id="desc">The phone over Wi-Fi or Bluetooth connects to the OpenPointer companion. The Mac companion, the Windows companion, and the Linux companion accept the phone. The companion produces the pointer, the keyboard, and dictation.</desc>
+  <rect width="960" height="438" fill="#000000"/>
+  <g font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" text-anchor="middle">
+    <g>
+      <rect x="355" y="28" width="250" height="118" rx="18" fill="#111111" stroke="#2A2A2A"/>
+      <text x="480" y="78" font-size="18" font-weight="650" fill="#FFFFFF">Phone</text>
+      <text x="480" y="104" font-size="13" fill="#B8B8B8">Wi-Fi or Bluetooth</text>
+      <text x="480" y="124" font-size="13" fill="#B8B8B8">air mouse remote</text>
+    </g>
+    <path d="M480 146 V214" fill="none" stroke="#62A8F0" stroke-width="2"/>
+    <rect x="250" y="214" width="460" height="114" rx="18" fill="#091826" stroke="#62A8F0"/>
+    <text x="480" y="250" font-size="20" font-weight="650" fill="#FFFFFF">OpenPointer companion</text>
+    <text x="480" y="276" font-size="13" fill="#B8B8B8">macOS · phone over Wi-Fi or Bluetooth</text>
+    <text x="480" y="294" font-size="13" fill="#B8B8B8">Windows · phone over Wi-Fi</text>
+    <text x="480" y="312" font-size="13" fill="#B8B8B8">Linux · phone over Wi-Fi</text>
+    <path d="M480 328 V356" fill="none" stroke="#62A8F0" stroke-width="2"/>
+    <rect x="300" y="356" width="360" height="54" rx="16" fill="#111111" stroke="#2A2A2A"/>
+    <text x="480" y="389" font-size="16" font-weight="650" fill="#FFFFFF">Pointer, keyboard, and dictation</text>
+  </g>
+</svg>

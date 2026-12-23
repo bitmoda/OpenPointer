@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">OpenPointer</string>
+    <string name="camera_permission">OpenPointer uses the camera to scan the pairing code on your computer and to send a photo.</string>
+    <string name="mic_permission">OpenPointer uses the microphone to turn your speech into text on the computer.</string>
+    <string name="bluetooth_permission">OpenPointer uses Bluetooth to control the computer when Wi-Fi cannot reach it.</string>
+</resources>

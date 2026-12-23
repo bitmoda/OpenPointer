@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=OpenPointer Companion
+Comment=Control this computer from an OpenPointer phone
+Exec=openpointer-companion
+Icon=openpointer-companion
+Terminal=false
+Categories=Utility;
+StartupNotify=false

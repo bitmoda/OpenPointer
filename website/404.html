@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex, follow">
+  <title>Page not found: OpenPointer</title>
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/css/site.css">
+  <style>
+    .not-found {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 48px 24px;
+      text-align: center;
+    }
+    .not-found-inner {
+      max-width: 440px;
+      display: grid;
+      justify-items: center;
+      gap: 16px;
+    }
+    .not-found h1 {
+      font-size: clamp(2rem, 5vw, 2.75rem);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+    }
+    .not-found p {
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="not-found">
+    <div class="not-found-inner">
+      <a class="wordmark" href="/">
+        <img src="/assets/mark.svg" alt="" width="24" height="24">
+        <span>OpenPointer</span>
+      </a>
+      <h1>Page not found.</h1>
+      <p>The page you requested lives somewhere else, or has moved back to the start.</p>
+      <a class="action-primary" href="/">
+        <span>Back to OpenPointer</span>
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+    </div>
+  </main>
+</body>
+</html>

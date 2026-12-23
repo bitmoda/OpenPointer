@@ -1,0 +1,46 @@
+# Xcode
+build/
+DerivedData/
+*.xcuserstate
+*.xccheckout
+*.xcscmblueprint
+xcuserdata/
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+*.xcodeproj/
+!*.xcodeproj/project.pbxproj
+!*.xcodeproj/xcshareddata/
+*.xcworkspace/
+!*.xcworkspace/contents.xcworkspacedata
+
+# XcodeGen output is regenerated
+OpenPointer.xcodeproj/
+
+# macOS
+.DS_Store
+
+# Windows / .NET
+windows/**/bin/
+windows/**/obj/
+windows/**/*.user
+*.suo
+*.user
+.vs/
+
+# Android
+android/.gradle/
+android/.kotlin/
+android/**/build/
+android/local.properties
+android/.cxx/
+*.apk
+*.aab
+*.ap_
+
+# Secrets / local
+.env
+*.pfx
+*.p12
