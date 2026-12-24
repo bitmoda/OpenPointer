@@ -14,6 +14,7 @@ import com.openpointer.app.input.KeyboardController
 import com.openpointer.app.input.PointingCaptureResult
 import com.openpointer.app.input.TouchMouseController
 import com.openpointer.app.input.VoiceController
+import com.openpointer.app.settings.PreviewHistoryStore
 import com.openpointer.app.settings.SettingsStore
 import kotlinx.coroutines.delay
 
@@ -21,11 +22,12 @@ enum class LaunchPhase { Connecting, Unavailable, Remote }
 
 class AppModel(context: Context) {
     val settings = SettingsStore(context)
+    val history = PreviewHistoryStore(context)
     val connection = ConnectionManager(context, settings)
     val airMouse = AirMouseController(context, settings, connection)
     val haptics = Haptics(context)
     val touchMouse = TouchMouseController(connection, haptics)
-    val voice = VoiceController(context, connection)
+    val voice = VoiceController(context, connection, history)
     val keyboard = KeyboardController(connection)
 
     var showConnect by mutableStateOf(false)
@@ -50,6 +52,7 @@ class AppModel(context: Context) {
         connection.onChange = { bump() }
         connection.onMachineSwitch = { airMouse.noteMachineSwitch() }
         settings.onChange = { bump() }
+        history.onChange = { bump() }
         touchMouse.onThreeFingerTap = { recenterAirMouse() }
         updateIdleTimer()
     }

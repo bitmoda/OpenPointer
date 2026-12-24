@@ -16,6 +16,8 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import com.openpointer.app.connection.ConnectionManager
 import com.openpointer.app.protocol.TextInsertMode
+import com.openpointer.app.settings.PreviewHistoryItem
+import com.openpointer.app.settings.PreviewHistoryStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -25,15 +27,19 @@ import kotlinx.coroutines.launch
 class VoiceController(
     private val context: Context,
     private val connection: ConnectionManager,
+    private val history: PreviewHistoryStore,
 ) {
     var isListening by mutableStateOf(false)
         private set
     var isHolding by mutableStateOf(false)
         private set
     var transcript by mutableStateOf("")
+        private set
     var previewIsSent by mutableStateOf(false)
         private set
     var previewMode by mutableStateOf(TextInsertMode.Type)
+        private set
+    var activeHistoryID by mutableStateOf<String?>(null)
         private set
     var statusText by mutableStateOf("Hold to Speak")
         private set
@@ -62,6 +68,7 @@ class VoiceController(
         baseTranscript = existing
         baseMode = if (existing.isEmpty()) TextInsertMode.Type else previewMode
         prefixTranscript = if (append && existing.isNotEmpty()) existing else ""
+        if (!append || existing.isEmpty()) activeHistoryID = null
         connection.sendMute(true)
         start()
     }
@@ -94,13 +101,33 @@ class VoiceController(
         holdActive = false
         isHolding = false
         resetRecognition()
+        previewIsSent = false
         transcript = ""
         latestTranscript = ""
         baseTranscript = ""
         baseMode = TextInsertMode.Type
         prefixTranscript = ""
-        previewIsSent = false
         previewMode = TextInsertMode.Type
+        activeHistoryID = null
+        statusText = "Hold to Speak"
+    }
+
+    fun updateTranscript(value: String) {
+        transcript = value
+        rememberActivePreview()
+    }
+
+    fun openHistoryItem(item: PreviewHistoryItem) {
+        rememberActivePreview()
+        generation += 1
+        holdActive = false
+        isHolding = false
+        resetRecognition()
+        activeHistoryID = item.id
+        previewMode = item.mode
+        previewIsSent = true
+        transcript = item.text
+        latestTranscript = item.text
         statusText = "Hold to Speak"
     }
 
@@ -260,6 +287,7 @@ class VoiceController(
             transcript = composed.first
             previewMode = composed.second
             previewIsSent = true
+            rememberActivePreview()
             baseTranscript = ""
             prefixTranscript = ""
             statusText = "Hold to Speak"
@@ -274,6 +302,7 @@ class VoiceController(
             transcript = baseTranscript
             previewMode = baseMode
             previewIsSent = true
+            rememberActivePreview()
         } else if (!previewIsSent) {
             transcript = ""
             latestTranscript = ""
@@ -300,6 +329,11 @@ class VoiceController(
             delay(80)
         }
         return latestTranscript
+    }
+
+    private fun rememberActivePreview() {
+        if (!previewIsSent || isListening || isHolding) return
+        activeHistoryID = history.upsert(activeHistoryID, transcript, previewMode)
     }
 
     private fun abortStart() {

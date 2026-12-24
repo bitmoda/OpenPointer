@@ -2,6 +2,7 @@
   const root = document.documentElement;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+  const desktopPointer = window.matchMedia("(hover: hover) and (pointer: fine)");
 
   /* ---- Theme management (system-first, with optional Auto / Light / Dark cycle) ---- */
   const themeBtn = document.getElementById("theme-toggle");
@@ -477,6 +478,10 @@
 
   let pinnedItem = null;
 
+  function canInspectControls() {
+    return desktopPointer.matches;
+  }
+
   function placeReticle(el, box) {
     if (!el) return;
     if (!box) {
@@ -492,7 +497,7 @@
 
   function showRegion(item) {
     if (!helpReticle || !helpCaption) return;
-    if (!item) {
+    if (!canInspectControls() || !item) {
       placeReticle(helpReticle, null);
       placeReticle(helpReticle2, null);
       helpCaption.textContent = defaultCaption;
@@ -509,14 +514,31 @@
     helpCaption.textContent = item.dataset.note || defaultCaption;
   }
 
+  function syncControlInspectability() {
+    controlItems.forEach((item) => {
+      if (canInspectControls()) item.setAttribute("tabindex", "0");
+      else item.removeAttribute("tabindex");
+    });
+    if (!canInspectControls()) {
+      pinnedItem = null;
+      showRegion(null);
+    }
+  }
+
   controlItems.forEach((item) => {
-    item.addEventListener("pointerenter", () => showRegion(item));
-    item.addEventListener("focus", () => showRegion(item));
+    item.addEventListener("pointerenter", () => {
+      if (canInspectControls()) showRegion(item);
+    });
+    item.addEventListener("focus", () => {
+      if (canInspectControls()) showRegion(item);
+    });
     item.addEventListener("click", () => {
+      if (!canInspectControls()) return;
       pinnedItem = pinnedItem === item ? null : item;
       showRegion(pinnedItem);
     });
     item.addEventListener("keydown", (e) => {
+      if (!canInspectControls()) return;
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         pinnedItem = pinnedItem === item ? null : item;
@@ -528,7 +550,10 @@
   const controlsIndex = document.querySelector(".controls-index");
   if (controlsIndex) {
     controlsIndex.addEventListener("pointerleave", () => {
-      showRegion(pinnedItem);
+      if (canInspectControls()) showRegion(pinnedItem);
     });
   }
+
+  syncControlInspectability();
+  desktopPointer.addEventListener("change", syncControlInspectability);
 })();

@@ -47,6 +47,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -127,6 +128,7 @@ fun RemoteScreen(model: AppModel) {
     var switcherTransitioning by remember { mutableStateOf(false) }
     var switcherTransitionID by remember { mutableIntStateOf(0) }
     var showPhotoMenu by remember { mutableStateOf(false) }
+    var showHistoryMenu by remember { mutableStateOf(false) }
     var sendingPhoto by remember { mutableStateOf(false) }
     var railFrames by remember { mutableStateOf<Map<RailID, RailRect>>(emptyMap()) }
     var speakFollow by remember { mutableStateOf<SpeakFollow?>(null) }
@@ -194,6 +196,7 @@ fun RemoteScreen(model: AppModel) {
         }
         BackHandler(enabled = showKeyboard) { showKeyboard = false }
         BackHandler(enabled = showAppSwitcher) { showAppSwitcher = false }
+        BackHandler(enabled = showHistoryMenu) { showHistoryMenu = false }
         LaunchedEffect(canvasW, canvasH, landscape, model.settings.rightHanded) {
             railFrames = RailLayout.defaults(landscape, canvasW, canvasH, model.settings.rightHanded)
             model.airMouse.refreshInterfaceOrientation()
@@ -208,7 +211,8 @@ fun RemoteScreen(model: AppModel) {
         val placed = displayedFrames(railFrames, canvasW, canvasH, landscape, keyboardHeight, showsFocusCarousel)
         val usingInsertOrReplace = speakHolding || speakFollow != null
         val hidesControlsForKeyboard = showKeyboard
-        val hidesHelpButton = showsFocusCarousel || usingInsertOrReplace || hidesControlsForKeyboard
+        val hidesHelpButton = showsFocusCarousel || usingInsertOrReplace || hidesControlsForKeyboard || showHistoryMenu
+        val showsHistoryButton = !hidesControlsForKeyboard && !showsFocusCarousel && !usingInsertOrReplace && !zoomHolding && !showHistoryMenu
         val showsCenteredHoldHint = remoteConnected && !sendingPhoto && !showsSpeechOverlay
         val showsSearchButton = showsCenteredHoldHint && !usingInsertOrReplace && !hidesControlsForKeyboard && !zoomHolding
         val shown = if (showControlLabels) {
@@ -306,10 +310,12 @@ fun RemoteScreen(model: AppModel) {
             previewContentBottom,
         )
         val switcherFrame = if (showsSearchButton) paired.second else null
+        val historyFrame = if (showsHistoryButton) historyButtonFrame(shown, canvasW) else null
         val padCutouts = buildList {
             switcherFrame?.let(::add)
             if (!hidesHelpButton || showControlLabels) add(helpFrame)
             searchFrame?.let(::add)
+            historyFrame?.let(::add)
             keyboardToggle?.let(::add)
             if (speechPreviewEditable) previewEditFrame?.let(::add)
         }
@@ -414,7 +420,7 @@ fun RemoteScreen(model: AppModel) {
                     }
                     showsSpeechOverlay && !speechPreviewEditable -> SpeechPreview(
                         transcript = model.voice.transcript,
-                        onTranscript = { model.voice.transcript = it },
+                        onTranscript = { model.voice.updateTranscript(it) },
                         isListening = model.voice.isListening || model.voice.isHolding,
                         mode = if (model.voice.previewIsSent) model.voice.previewMode else speakMode,
                         showsMode = speakHasMode || model.voice.previewIsSent,
@@ -456,7 +462,7 @@ fun RemoteScreen(model: AppModel) {
             ) {
                 SpeechPreview(
                     transcript = model.voice.transcript,
-                    onTranscript = { model.voice.transcript = it },
+                    onTranscript = { model.voice.updateTranscript(it) },
                     isListening = false,
                     mode = model.voice.previewMode,
                     showsMode = true,
@@ -563,6 +569,7 @@ fun RemoteScreen(model: AppModel) {
                                     switcherFade = 1f
                                     delay(110)
                                     if (switcherTransitionID != id) return@launch
+                                    showHistoryMenu = false
                                     showAppSwitcher = !showAppSwitcher
                                     switcherFade = 0f
                                     delay(110)
@@ -623,7 +630,10 @@ fun RemoteScreen(model: AppModel) {
                     Icon(Icons.Filled.Settings, contentDescription = "Settings", tint = Theme.text())
                 }
                 DividerLine()
-                UtilitySlot(Modifier.weight(1f), onClick = { showKeyboard = !showKeyboard }) {
+                UtilitySlot(Modifier.weight(1f), onClick = {
+                    showHistoryMenu = false
+                    showKeyboard = !showKeyboard
+                }) {
                     Icon(if (showKeyboard) Icons.Filled.KeyboardHide else Icons.Filled.Keyboard, contentDescription = "Keyboard", tint = Theme.text())
                 }
                 DividerLine()
@@ -656,6 +666,24 @@ fun RemoteScreen(model: AppModel) {
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(Icons.Filled.Search, contentDescription = "Search", tint = Theme.text(), modifier = Modifier.size(18.dp))
+            }
+        }
+
+        historyFrame?.let { frame ->
+            Box(
+                Modifier
+                    .offset { IntOffset((frame.minX * density).roundToInt(), (frame.minY * density).roundToInt()) }
+                    .size(frame.width.dp)
+                    .clip(CircleShape)
+                    .background(Theme.surfaceRaised())
+                    .border(0.8.dp, Theme.hairline(), CircleShape)
+                    .clickable {
+                        showHistoryMenu = true
+                        model.haptics.tick()
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Filled.History, contentDescription = "History", tint = Theme.text(), modifier = Modifier.size(18.dp))
             }
         }
 
@@ -706,6 +734,7 @@ fun RemoteScreen(model: AppModel) {
                 opacity = helpLabelAlpha,
                 showsSearch = showsSearchButton,
                 searchFrame = searchFrame,
+                historyFrame = historyFrame,
                 switcherFrame = switcherFrame,
                 speakIdleSide = speakIdleSide,
                 speakTitles = speakTitleList,
@@ -757,6 +786,7 @@ fun RemoteScreen(model: AppModel) {
             if (showKeyboard) {
                 showControlLabels = false
                 showAppSwitcher = false
+                showHistoryMenu = false
                 keyboardFocus.requestFocus()
             } else {
                 focusManager.clearFocus()
@@ -765,6 +795,19 @@ fun RemoteScreen(model: AppModel) {
         LaunchedEffect(hidesRecentApps, remoteConnected) {
             if (hidesRecentApps || !remoteConnected) showAppSwitcher = false
         }
+    }
+
+    if (showHistoryMenu) {
+        PreviewHistoryMenu(
+            items = model.history.items,
+            onSelect = { item ->
+                model.voice.openHistoryItem(item)
+                speakHasMode = true
+                showHistoryMenu = false
+                model.bump()
+            },
+            onClose = { showHistoryMenu = false },
+        )
     }
 
     if (showPhotoMenu) {
@@ -896,6 +939,7 @@ private fun HelpOverlay(
     opacity: Float,
     showsSearch: Boolean,
     searchFrame: RailRect?,
+    historyFrame: RailRect?,
     switcherFrame: RailRect?,
     speakIdleSide: Float,
     speakTitles: List<String>,
@@ -915,6 +959,10 @@ private fun HelpOverlay(
         frames[RailID.Scroll]?.let { scroll ->
             val onLeft = scroll.midX < canvasW / 2f
             HelpLabel("Scroll", if (onLeft) scroll.maxX + 8f else scroll.minX - 8f, scroll.midY, leading = !onLeft)
+        }
+        historyFrame?.let { history ->
+            val onLeft = history.midX < canvasW / 2f
+            HelpLabel("History", if (onLeft) history.maxX + 8f else history.minX - 8f, history.midY, leading = !onLeft)
         }
         if (showsSearch && switcherFrame != null) {
             if (landscape) {
@@ -1179,6 +1227,17 @@ private fun helpButtonFrame(canvasW: Float, canvasH: Float, landscape: Boolean, 
         return RailRect(x, y, size, size)
     }
     return RailRect(4f, 8f, size, size)
+}
+
+private fun historyButtonFrame(frames: Map<RailID, RailRect>, canvasW: Float): RailRect? {
+    val scroll = frames[RailID.Scroll] ?: return null
+    if (scroll.width <= 20f || scroll.height <= 20f) return null
+    val size = max(34f, min(scroll.width, 42f))
+    val gap = 8f
+    val x = (scroll.midX - size / 2f).coerceIn(8f, max(8f, canvasW - size - 8f))
+    var y = scroll.minY - gap - size
+    if (y < 8f) y = 8f
+    return RailRect(x, y, size, size)
 }
 
 private fun searchButtonSide(frames: Map<RailID, RailRect>, speakIdleSide: Float, titles: List<String>): Float {

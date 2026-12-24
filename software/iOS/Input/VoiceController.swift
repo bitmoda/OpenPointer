@@ -6,13 +6,17 @@ import Speech
 final class VoiceController: ObservableObject {
     @Published private(set) var isListening = false
     @Published private(set) var isHolding = false
-    @Published var transcript = ""
+    @Published var transcript = "" {
+        didSet { rememberActivePreview() }
+    }
     @Published private(set) var previewIsSent = false
     @Published private(set) var previewMode: TextInsertMode = .type
     @Published private(set) var statusText = "Hold to Speak"
     @Published var lastError: String?
+    @Published private(set) var activeHistoryID: UUID?
 
     private let connection: ConnectionManager
+    private let history: PreviewHistoryStore
     private var audioEngine: AVAudioEngine?
     private let stream = RecognitionStream()
     private var recognizer: SFSpeechRecognizer?
@@ -30,8 +34,9 @@ final class VoiceController: ObservableObject {
     private var isFinal = false
     private var tapInstalled = false
 
-    init(connection: ConnectionManager) {
+    init(connection: ConnectionManager, history: PreviewHistoryStore) {
         self.connection = connection
+        self.history = history
     }
 
     private func speechRecognizer() -> SFSpeechRecognizer? {
@@ -58,6 +63,9 @@ final class VoiceController: ObservableObject {
         baseTranscript = existing
         baseMode = existing.isEmpty ? .type : previewMode
         prefixTranscript = append && !existing.isEmpty ? existing : ""
+        if !append || existing.isEmpty {
+            activeHistoryID = nil
+        }
         connection.sendMute(true)
         Task { await start() }
     }
@@ -89,15 +97,30 @@ final class VoiceController: ObservableObject {
         holdActive = false
         isHolding = false
         resetRecognition()
-        // Clear the words before dropping the sent flag. Otherwise the Clear button
-        // can leave while the preview text and mode label are still on screen.
+        // Drop the sent flag before clearing the words so an empty edit cannot
+        // rewrite the history item, and Clear can leave with the preview.
+        previewIsSent = false
         transcript = ""
         latestTranscript = ""
         baseTranscript = ""
         baseMode = .type
         prefixTranscript = ""
-        previewIsSent = false
         previewMode = .type
+        activeHistoryID = nil
+        statusText = "Hold to Speak"
+    }
+
+    func openHistoryItem(_ item: PreviewHistoryItem) {
+        rememberActivePreview()
+        generation += 1
+        holdActive = false
+        isHolding = false
+        resetRecognition()
+        activeHistoryID = item.id
+        previewMode = item.insertMode
+        previewIsSent = true
+        transcript = item.text
+        latestTranscript = item.text
         statusText = "Hold to Speak"
     }
 
@@ -273,6 +296,7 @@ final class VoiceController: ObservableObject {
             transcript = composed.text
             previewMode = composed.mode
             previewIsSent = true
+            rememberActivePreview()
             baseTranscript = ""
             prefixTranscript = ""
             statusText = "Hold to Speak"
@@ -308,6 +332,7 @@ final class VoiceController: ObservableObject {
             transcript = baseTranscript
             previewMode = baseMode
             previewIsSent = true
+            rememberActivePreview()
         } else if !previewIsSent {
             transcript = ""
             latestTranscript = ""
@@ -385,6 +410,11 @@ final class VoiceController: ObservableObject {
             }
         }
         throw lastError ?? NSError(domain: "OpenPointer", code: 1)
+    }
+
+    private func rememberActivePreview() {
+        guard previewIsSent, !isListening, !isHolding else { return }
+        activeHistoryID = history.upsert(id: activeHistoryID, text: transcript, mode: previewMode)
     }
 
     private func abortStart() {

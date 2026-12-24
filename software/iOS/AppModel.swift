@@ -5,6 +5,7 @@ import UIKit
 @MainActor
 final class AppModel: ObservableObject {
     let settings: SettingsStore
+    let history: PreviewHistoryStore
     let connection: ConnectionManager
     let airMouse: AirMouseController
     let touchMouse: TouchMouseController
@@ -33,12 +34,14 @@ final class AppModel: ObservableObject {
 
     init() {
         let settings = SettingsStore()
+        let history = PreviewHistoryStore()
         let connection = ConnectionManager(settings: settings)
         self.settings = settings
+        self.history = history
         self.connection = connection
         self.airMouse = AirMouseController(settings: settings, connection: connection)
         self.touchMouse = TouchMouseController(connection: connection)
-        self.voice = VoiceController(connection: connection)
+        self.voice = VoiceController(connection: connection, history: history)
         self.keyboard = KeyboardController(connection: connection)
         self.launchPhase = settings.hasSavedComputer ? .connecting : .unavailable
         connection.onMachineSwitch = { [weak self] in
@@ -49,6 +52,7 @@ final class AppModel: ObservableObject {
         // RemoteView reads the cleared transcript instead of the text that was just sent.
         forwardChanges(from: connection)
         forwardChanges(from: settings)
+        forwardChanges(from: history)
         forwardChanges(from: voice)
         forwardChanges(from: airMouse)
 

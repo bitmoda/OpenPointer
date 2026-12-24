@@ -1005,7 +1005,7 @@ h2 {
   gap: 24px;
   padding: 26px 16px 26px 18px;
   border-bottom: 1px solid var(--rule);
-  cursor: pointer;
+  cursor: default;
   transition: background-color 160ms ease, border-color 160ms ease;
 }
 
@@ -1037,23 +1037,35 @@ h2 {
   line-height: 1.6;
 }
 
-.control-item:hover,
-.control-item:focus-visible,
-.control-item.is-active {
-  background: var(--surface);
-  border-bottom-color: var(--rule-strong);
+@media (hover: hover) and (pointer: fine) {
+  .control-item {
+    cursor: pointer;
+  }
+
+  .control-item:hover,
+  .control-item:focus-visible,
+  .control-item.is-active {
+    background: var(--surface);
+    border-bottom-color: var(--rule-strong);
+  }
+
+  .control-item:hover::before,
+  .control-item:focus-visible::before,
+  .control-item.is-active::before {
+    opacity: 1;
+  }
+
+  .control-item:hover h3,
+  .control-item:focus-visible h3,
+  .control-item.is-active h3 {
+    color: var(--blue-ink);
+  }
 }
 
-.control-item:hover::before,
-.control-item:focus-visible::before,
-.control-item.is-active::before {
-  opacity: 1;
-}
-
-.control-item:hover h3,
-.control-item:focus-visible h3,
-.control-item.is-active h3 {
-  color: var(--blue-ink);
+@media (hover: none), (pointer: coarse) {
+  .reticle {
+    display: none;
+  }
 }
 
 /* Band 3: Landscape hardware study */

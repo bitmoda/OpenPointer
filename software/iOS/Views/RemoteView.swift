@@ -17,6 +17,7 @@ struct RemoteView: View {
     @State private var switcherFade: Double = 0
     @State private var switcherTransitioning = false
     @State private var switcherTransitionID = 0
+    @State private var showHistoryMenu = false
     @State private var showPhotoMenu = false
     @State private var showPhotoLibrary = false
     @State private var showCamera = false
@@ -130,11 +131,15 @@ struct RemoteView: View {
                 )
                 let searchFrame = showsSearchButton ? paired.search : nil
                 let switcherFrame = showsSearchButton ? paired.switcher : nil
-                let padCutouts = (switcherFrame.map { [$0] } ?? [])
-                    + (hidesHelpButton && !showControlLabels ? [] : [helpFrame])
-                    + (speechPreviewEditable && previewEditFrame.width > 1 ? [previewEditFrame] : [])
-                    + (keyboardToggle.map { [$0] } ?? [])
-                    + (searchFrame.map { [$0] } ?? [])
+                let historyFrame = historyButtonFrame(frames: shownFrames, canvas: geo.size)
+                let padCutouts = padCutoutFrames(
+                    switcherFrame: switcherFrame,
+                    helpFrame: helpFrame,
+                    previewEditFrame: previewEditFrame,
+                    keyboardToggle: keyboardToggle,
+                    searchFrame: searchFrame,
+                    historyFrame: historyFrame
+                )
 
                 FingerSteerGrid(shift: fingerGridShift)
                     .opacity(fingerSteering ? 1 : 0)
@@ -237,6 +242,14 @@ struct RemoteView: View {
                         .animation(.easeInOut(duration: 0.38), value: previewContentBottom)
                 }
 
+                if let historyFrame {
+                    historyButton(side: historyFrame.width)
+                        .frame(width: historyFrame.width, height: historyFrame.height)
+                        .position(x: historyFrame.midX, y: historyFrame.midY)
+                        .zIndex(25)
+                        .animation(HelpLabels.move, value: showControlLabels)
+                }
+
                 if let switcherFrame {
                     machineSwitcher(frame: switcherFrame)
                         .position(x: switcherFrame.midX, y: switcherFrame.midY)
@@ -294,6 +307,7 @@ struct RemoteView: View {
                 if open {
                     setHelpLabels(false)
                     snapAppSwitcherClosed()
+                    showHistoryMenu = false
                 }
             }
             .onChange(of: remoteConnected) { _, connected in
@@ -315,6 +329,19 @@ struct RemoteView: View {
             .onPreferenceChange(PreviewBottomKey.self) { previewContentBottom = $0 }
             .onPreferenceChange(PreviewEditFrameKey.self) { previewEditFrame = $0 }
         }
+        .overlay {
+            if showHistoryMenu {
+                PreviewHistoryMenu(
+                    history: model.history,
+                    onSelect: { item in
+                        model.voice.openHistoryItem(item)
+                        speakHasMode = true
+                        showHistoryMenu = false
+                    },
+                    onClose: { showHistoryMenu = false }
+                )
+            }
+        }
     }
 
     private var showsFocusCarousel: Bool {
@@ -327,7 +354,11 @@ struct RemoteView: View {
     }
 
     private var hidesHelpButton: Bool {
-        showsFocusCarousel || usingInsertOrReplace || hidesControlsForKeyboard
+        showsFocusCarousel || usingInsertOrReplace || hidesControlsForKeyboard || showHistoryMenu
+    }
+
+    private var showsHistoryButton: Bool {
+        !hidesControlsForKeyboard && !showsFocusCarousel && !usingInsertOrReplace && !zoomHolding && !showHistoryMenu
     }
 
     /// The control-bar keyboard hides the rails. The preview editor's keyboard leaves them up.
@@ -369,6 +400,52 @@ struct RemoteView: View {
             )
         }
         return base
+    }
+
+    private func historyButton(side: CGFloat) -> some View {
+        Button {
+            showHistoryMenu = true
+            Haptics.tick()
+        } label: {
+            Image(systemName: "clock.arrow.circlepath")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(Theme.text)
+                .frame(width: side, height: side)
+                .background(Circle().fill(Theme.surfaceRaised))
+                .overlay(Circle().stroke(Theme.hairline, lineWidth: 0.8))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("History")
+    }
+
+    private func padCutoutFrames(
+        switcherFrame: CGRect?,
+        helpFrame: CGRect,
+        previewEditFrame: CGRect,
+        keyboardToggle: CGRect?,
+        searchFrame: CGRect?,
+        historyFrame: CGRect?
+    ) -> [CGRect] {
+        var frames: [CGRect] = []
+        if let switcherFrame { frames.append(switcherFrame) }
+        if !(hidesHelpButton && !showControlLabels) { frames.append(helpFrame) }
+        if speechPreviewEditable && previewEditFrame.width > 1 { frames.append(previewEditFrame) }
+        if let keyboardToggle { frames.append(keyboardToggle) }
+        if let searchFrame { frames.append(searchFrame) }
+        if let historyFrame { frames.append(historyFrame) }
+        return frames
+    }
+
+    private func historyButtonFrame(frames: [RailID: CGRect], canvas: CGSize) -> CGRect? {
+        guard showsHistoryButton, let scroll = frames[.scroll], scroll.height > 20 else { return nil }
+        let side = max(34, min(scroll.width, 42))
+        let gap: CGFloat = 8
+        var originY = scroll.minY - gap - side
+        if originY < 8 {
+            originY = 8
+        }
+        let originX = min(max(8, scroll.midX - side / 2), canvas.width - side - 8)
+        return CGRect(x: originX, y: originY, width: side, height: side)
     }
 
     private func searchButton(side: CGFloat) -> some View {
@@ -1211,6 +1288,15 @@ struct RemoteView: View {
                 style: onLeft ? .trailing : .leading
             ))
         }
+        if let history = historyButtonFrame(frames: frames, canvas: canvas) {
+            let onLeft = history.midX < canvas.width / 2
+            items.append(ControlCallout(
+                id: "history",
+                title: "History",
+                anchor: CGPoint(x: onLeft ? history.maxX + 8 : history.minX - 8, y: history.midY),
+                style: onLeft ? .trailing : .leading
+            ))
+        }
         if showsSearchButton {
             items.append(switcherCallout(frames: frames, canvas: canvas))
             items.append(searchCallout(frames: frames, canvas: canvas, keyboardHeight: 0))
@@ -1731,6 +1817,7 @@ struct RemoteView: View {
     private func toggleAppSwitcher() {
         guard remoteConnected, !switcherTransitioning else { return }
         if speakHolding || model.voice.isHolding || model.voice.isListening { return }
+        showHistoryMenu = false
         beginSwitcherTransition(to: !showAppSwitcher)
     }
 
