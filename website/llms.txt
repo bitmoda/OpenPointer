@@ -2,7 +2,7 @@
 
 > Multimodal computer remote. Turn your iPhone or Android phone into a multimodal remote for Mac, Windows, and Linux.
 
-OpenPointer pairs a native mobile app (iOS 17+ and Android 8+) with a lightweight desktop companion (macOS 14+, Windows, and Linux) over your local Wi-Fi network, with automatic Bluetooth fallback on Mac.
+OpenPointer is a free and open source multimodal computer remote. It pairs a native mobile app (iOS 17+ and Android 8+) with a lightweight desktop companion (macOS 14+, Windows, and Linux) over your local Wi-Fi network, with automatic Bluetooth fallback on Mac.
 
 ## Core Capabilities
 
@@ -25,4 +25,5 @@ OpenPointer pairs a native mobile app (iOS 17+ and Android 8+) with a lightweigh
 ## Website
 
 - Homepage: https://openpointer.org/
+- Source: https://github.com/bitmoda/OpenPointer
 - Sitemap: https://openpointer.org/sitemap.xml

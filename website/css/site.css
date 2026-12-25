@@ -1254,6 +1254,7 @@ h2 {
 
 .colophon-nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 20px;
 }
 
