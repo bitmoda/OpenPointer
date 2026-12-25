@@ -246,18 +246,13 @@ class TouchPadView(context: Context) : View(context) {
             cancelTapAnchor()
             return
         }
-        if (!moved && (maxTouches >= 3 || countAtEnd >= 3)) {
+        if (!moved && (maxTouches >= 2 || countAtEnd >= 2)) {
             controller?.cancelScheduledClick()
-            controller?.threeFingerTap()
+            cancelTapAnchor()
             return
         }
         if (moved) {
             cancelTapAnchor()
-            return
-        }
-        if (maxTouches == 2 || countAtEnd == 2) {
-            controller?.cancelScheduledClick()
-            controller?.rightClick()
             return
         }
         if (duration >= quickTapLimit) {

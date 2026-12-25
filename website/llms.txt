@@ -6,9 +6,9 @@ OpenPointer pairs a native mobile app (iOS 17+ and Android 8+) with a lightweigh
 
 ## Core Capabilities
 
-- **Air mouse**: Hold the touchpad, point the top of the phone at the screen, and tilt your wrist to move the cursor across every connected monitor. Three-finger tap recenters your aim.
-- **Touchpad and scroll**: Slide while holding for fine cursor adjustments, tap to click where the cursor is pointing, double-tap to double-click, double-tap and hold to drag, two-finger tap to right-click, two-finger drag to scroll, or use the edge scroll bar.
-- **Dictation**: Hold Insert or Replace and speak. Computer audio mutes automatically while you dictate. Release to review, edit, append, or clear the preview on your phone, then tap Send to insert at the cursor or replace the current field.
+- **Air mouse**: Hold the touchpad, point the top of the phone at the screen, and tilt your wrist to move the cursor across every connected monitor.
+- **Touchpad and scroll**: Slide while holding for fine cursor adjustments, tap to click where the cursor is pointing, double-tap to double-click, double-tap and hold to drag, two-finger drag to scroll, or use the edge scroll bar. The button below the scroll bar right-clicks.
+- **Speak (dictation)**: Hold Insert or Replace and speak. Computer audio mutes automatically while you dictate. Release to review, edit, append, or clear the preview on your phone, then tap Send to insert at the cursor or replace the current field. Text previews are saved, and the History button above the scroll bar reopens them.
 - **Keyboard and search**: Type directly into the active app using the phone keyboard. Tap Search to open Spotlight on Mac, the Start menu on Windows, or your desktop launcher on Linux.
 - **Zoom lens**: Hold Zoom to show a circular magnifier around the cursor across displays, and slide your finger up to zoom in closer while aiming with your wrist.
 - **Apps and photos**: Tap Apps to switch between open apps in most-recently-used order, or hold an app to pin it. Tap Photo to take a picture or pick one from your library and paste it straight into the active app.

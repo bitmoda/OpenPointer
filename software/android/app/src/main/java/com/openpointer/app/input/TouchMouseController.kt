@@ -14,8 +14,6 @@ class TouchMouseController(
     private val connection: ConnectionManager,
     private val haptics: Haptics,
 ) {
-    var onThreeFingerTap: (() -> Unit)? = null
-
     private val main = Handler(Looper.getMainLooper())
     private var dragging = false
     private var pendingTap: Runnable? = null
@@ -106,12 +104,6 @@ class TouchMouseController(
 
     fun scroll(dx: Float, dy: Float) {
         connection.sendScroll(dx.toDouble(), dy.toDouble())
-    }
-
-    fun threeFingerTap() {
-        prepareClick()
-        haptics.tick()
-        onThreeFingerTap?.invoke()
     }
 
     private fun prepareClick() {

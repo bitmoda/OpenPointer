@@ -104,7 +104,7 @@
           ],
           "featureList": [
             "Air mouse pointer across multiple monitors",
-            "Precision touchpad with tap to click, drag, two-finger right-click, and scrolling",
+            "Precision touchpad with tap to click, drag, two-finger scrolling, a right-click button, and an edge scroll bar",
             "Voice dictation with automatic computer mute, preview editing, Insert, and Replace",
             "Phone keyboard typing and desktop Search shortcut",
             "Circular desktop zoom lens with variable magnification",
@@ -181,7 +181,7 @@
             class="lab-stage"
             id="lab-stage"
             role="img"
-            aria-label="Animated diagram of an iPhone held like a remote pointing at a computer display, aiming, clicking, zooming, and scrolling."
+            aria-label="Animated diagram of an iPhone held like a remote pointing at a computer display, aiming, clicking, zooming, scrolling, speaking to dictate text, and switching apps with the app switcher."
           >
             <svg class="lab-svg" id="lab-svg" viewBox="0 0 660 460" aria-hidden="true">
               <defs>
@@ -227,12 +227,14 @@
                   <text class="lab-telemetry-text" id="lab-mode-label" x="11" y="-1">01 AIR MOUSE</text>
                 </g>
 
-                <!-- 4 minimal precision step indicators -->
-                <g class="lab-steps" transform="translate(504, 24)">
-                  <rect class="lab-step" id="lab-glyph-air" x="0" y="0" width="18" height="2" />
-                  <rect class="lab-step" id="lab-glyph-click" x="23" y="0" width="18" height="2" />
-                  <rect class="lab-step" id="lab-glyph-zoom" x="46" y="0" width="18" height="2" />
-                  <rect class="lab-step" id="lab-glyph-scroll" x="69" y="0" width="18" height="2" />
+                <!-- 6 minimal precision step indicators -->
+                <g class="lab-steps" transform="translate(476, 24)">
+                  <rect class="lab-step" id="lab-glyph-air" x="0" y="0" width="15" height="2" />
+                  <rect class="lab-step" id="lab-glyph-click" x="20" y="0" width="15" height="2" />
+                  <rect class="lab-step" id="lab-glyph-zoom" x="40" y="0" width="15" height="2" />
+                  <rect class="lab-step" id="lab-glyph-scroll" x="60" y="0" width="15" height="2" />
+                  <rect class="lab-step" id="lab-glyph-speak" x="80" y="0" width="15" height="2" />
+                  <rect class="lab-step" id="lab-glyph-apps" x="100" y="0" width="15" height="2" />
                 </g>
               </g>
 
@@ -360,10 +362,47 @@
                       </g>
                     </g>
 
+                    <!-- Beat 5: dictated text lands in the ruled index as a clean text note -->
+                    <g class="lab-note" id="lab-note" opacity="0">
+                      <rect class="lab-note-bg" x="330" y="110" width="224" height="66" rx="3" />
+                      <rect class="lab-note-accent" x="330" y="118" width="2" height="50" rx="1" />
+                      <circle class="lab-note-dot" cx="343" cy="124" r="2.2" />
+                      <rect class="lab-bar-hair" x="350" y="123" width="30" height="2" rx="1" />
+                      <text class="lab-note-text" id="lab-note-text" x="342" y="152"></text>
+                      <rect class="lab-note-caret" id="lab-note-caret" x="342" y="142" width="1.3" height="13" />
+                    </g>
+
                     <!-- Hairline precision scrollbar -->
                     <rect class="lab-scrollbar-track" x="564" y="114" width="2" height="154" rx="1" />
                     <rect class="lab-scrollbar-thumb" id="lab-scrollbar-thumb" x="564" y="116" width="2" height="46" rx="1" />
                   </g>
+
+                    <!-- Beat 6: Apps. Picking an app in the Recent Apps switcher brings that app's window forward on the computer -->
+                    <g class="lab-switch-app" id="lab-switch-app" opacity="0">
+                      <rect class="lab-screen-bg" x="64" y="71.5" width="532" height="224.5" />
+                      <rect class="lab-pane-frame" x="82" y="84" width="496" height="196" rx="3" />
+                      <line class="lab-pane-rule" x1="82" y1="106" x2="578" y2="106" />
+                      <circle class="lab-win-dot" cx="93" cy="95" r="2.6" />
+                      <circle class="lab-win-dot" cx="102" cy="95" r="2.6" />
+                      <circle class="lab-win-dot" cx="111" cy="95" r="2.6" />
+                      <path class="lab-browser-nav" d="M 128 91.5 L 124.5 95 L 128 98.5 M 136 91.5 L 139.5 95 L 136 98.5" />
+                      <rect class="lab-browser-address" x="150" y="89" width="300" height="12" rx="6" />
+                      <circle class="lab-browser-lock" cx="158" cy="95" r="1.6" />
+                      <rect class="lab-bar-muted" x="164" y="94" width="62" height="2" rx="1" />
+                      <g class="lab-browser-page">
+                        <rect class="lab-bar-strong" x="98" y="122" width="118" height="5" rx="1.5" />
+                        <rect class="lab-bar-muted" x="98" y="135" width="176" height="2.4" rx="1.2" />
+                        <rect class="lab-bar-muted" x="98" y="142" width="150" height="2.4" rx="1.2" />
+                        <rect class="lab-bar-hair" x="98" y="149" width="164" height="2" rx="1" />
+                        <rect class="lab-browser-cta" x="98" y="159" width="46" height="11" rx="5.5" />
+                        <rect class="lab-browser-hero" x="318" y="118" width="244" height="64" rx="3" />
+                        <circle class="lab-browser-hero-dot" cx="440" cy="150" r="15" />
+                        <circle class="lab-browser-hero-ring" cx="440" cy="150" r="24" />
+                        <g class="lab-browser-card"><rect class="lab-browser-card-bg" x="98" y="190" width="146" height="76" rx="3" /><rect class="lab-browser-thumb" x="106" y="198" width="130" height="40" rx="2" /><rect class="lab-bar-strong" x="106" y="246" width="70" height="2.6" rx="1.3" /><rect class="lab-bar-muted" x="106" y="254" width="112" height="2" rx="1" /></g>
+                        <g class="lab-browser-card"><rect class="lab-browser-card-bg" x="257" y="190" width="146" height="76" rx="3" /><rect class="lab-browser-thumb" x="265" y="198" width="130" height="40" rx="2" /><rect class="lab-bar-strong" x="265" y="246" width="84" height="2.6" rx="1.3" /><rect class="lab-bar-muted" x="265" y="254" width="98" height="2" rx="1" /></g>
+                        <g class="lab-browser-card"><rect class="lab-browser-card-bg" x="416" y="190" width="146" height="76" rx="3" /><rect class="lab-browser-thumb" x="424" y="198" width="130" height="40" rx="2" /><rect class="lab-bar-strong" x="424" y="246" width="62" height="2.6" rx="1.3" /><rect class="lab-bar-muted" x="424" y="254" width="120" height="2" rx="1" /></g>
+                      </g>
+                    </g>
                 </g>
 
                 <!-- Real OpenPointer Circular Zoom Lens (matches ScreenLens.swift: 2.4x magnified circle + white ring + tiny inner aim circle) -->
@@ -430,6 +469,35 @@
                             <span class="lab-touch-ring"></span>
                             <span class="lab-touch-core"></span>
                           </span>
+                          <!-- Beat 5: Speak. Hold Insert: the button lifts into a large coral circle, the dictated text builds in under the Insert label, then Send puts it on the computer -->
+                          <span class="lab-dictate" id="lab-dictate" aria-hidden="true">
+                            <span class="lab-speak-mask lab-speak-mask--help" id="lab-speak-help"></span>
+                            <span class="lab-speak-mask lab-speak-mask--recent" id="lab-speak-recent"></span>
+                            <span class="lab-speak-mask lab-speak-mask--insert" id="lab-speak-slot"></span>
+                            <span class="lab-dictate-mode" id="lab-dictate-mode">Insert</span>
+                            <span class="lab-dictate-text" id="lab-dictate-text"></span>
+                            <span class="lab-speak-send" id="lab-speak-send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5.6M6.2 11.2 12 5.4l5.8 5.8" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                            <span class="lab-speak-mic" id="lab-speak-mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.6" y="2.2" width="6.8" height="12" rx="3.4" fill="currentColor"/><path d="M5.6 11.2a6.4 6.4 0 0 0 12.8 0" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M12 17.6v3.2M8.8 20.9h6.4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></span>
+                            <span class="lab-speak-circle" id="lab-speak-circle"><span class="lab-speak-aa">Aa</span></span>
+                          </span>
+                          <!-- Beat 6: Apps. The Recent Apps switcher (FocusCarousel) replaces the Speak bar: Close, then app chips, most recent first -->
+                          <span class="lab-apps" id="lab-apps" aria-hidden="true">
+                            <span class="lab-apps-cover" id="lab-apps-cover"></span>
+                            <span class="lab-apps-strip">
+                              <span class="lab-apps-close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg></span>
+                              <span class="lab-apps-chips">
+                              <span class="lab-apps-chip is-current" style="left:18.423%"><span class="lab-apps-icon lab-apps-icon--notes"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="1.5" width="14" height="17" rx="2.6" fill="#fdfdfb"/><path d="M3 4.1a2.6 2.6 0 0 1 2.6-2.6h8.8A2.6 2.6 0 0 1 17 4.1V6H3Z" fill="#f6c945"/><path d="M5.6 9.2h8.8M5.6 12h8.8M5.6 14.8h6" stroke="#b9bcc4" stroke-width="1.1" stroke-linecap="round"/></svg></span><span class="lab-apps-name">Notes</span></span>
+                              <span class="lab-apps-chip" style="left:30.528%"><span class="lab-apps-icon lab-apps-icon--safari"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#ffffff"/><circle cx="10" cy="10" r="9" fill="none" stroke="#3b8df0" stroke-width="1.2"/><path d="M10 2.6v1.4M10 16v1.4M2.6 10h1.4M16 10h1.4" stroke="#3b8df0" stroke-width="0.9"/><path d="M13.9 6.1 11.2 11.2 6.1 13.9 8.8 8.8Z" fill="#f04b4b"/><path d="M13.9 6.1 11.2 11.2 8.8 8.8Z" fill="#e23b3b"/><path d="M6.1 13.9 8.8 8.8 11.2 11.2Z" fill="#d8dbe2"/></svg></span><span class="lab-apps-name">Safari</span></span>
+                              <span class="lab-apps-chip" style="left:42.633%"><span class="lab-apps-icon lab-apps-icon--mail"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="0.5" y="0.5" width="19" height="19" rx="4.4" fill="#3f8ff2"/><rect x="3.6" y="5.6" width="12.8" height="8.8" rx="1.4" fill="#ffffff"/><path d="M4.2 6.4 10 10.8l5.8-4.4" fill="none" stroke="#3f8ff2" stroke-width="1.1" stroke-linejoin="round"/></svg></span><span class="lab-apps-name">Mail</span></span>
+                              <span class="lab-apps-chip" style="left:54.738%"><span class="lab-apps-icon lab-apps-icon--messages"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="0.5" y="0.5" width="19" height="19" rx="4.4" fill="#4cd964"/><path d="M10 4.4c-3.7 0-6.6 2.3-6.6 5.2 0 1.7 1 3.2 2.6 4.1-.2.9-.8 1.7-1.6 2.2 1.4.1 2.7-.4 3.6-1.2.6.1 1.3.2 2 .2 3.7 0 6.6-2.3 6.6-5.3S13.7 4.4 10 4.4Z" fill="#ffffff"/></svg></span><span class="lab-apps-name">Messages</span></span>
+                              <span class="lab-apps-chip" style="left:66.843%"><span class="lab-apps-icon lab-apps-icon--music"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="0.5" y="0.5" width="19" height="19" rx="4.4" fill="#fbfbfd"/><path d="M8 13.6V5.6l7-1.5v7.8" fill="none" stroke="#fa3f5c" stroke-width="1.4" stroke-linejoin="round"/><ellipse cx="6.4" cy="13.8" rx="1.9" ry="1.5" fill="#fa3f5c"/><ellipse cx="13.4" cy="12.1" rx="1.9" ry="1.5" fill="#fa3f5c"/></svg></span><span class="lab-apps-name">Music</span></span>
+                              <span class="lab-apps-chip" style="left:78.948%"><span class="lab-apps-icon lab-apps-icon--calendar"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="0.5" y="0.5" width="19" height="19" rx="4.4" fill="#fbfbfd"/><path d="M5 3.6h10A1.4 1.4 0 0 1 16.4 5v2.2H3.6V5A1.4 1.4 0 0 1 5 3.6Z" fill="#f04b4b"/><text x="10" y="14.9" text-anchor="middle" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="7.4" font-weight="600" fill="#1c1c1e">24</text></svg></span><span class="lab-apps-name">Calendar</span></span>
+                              <span class="lab-apps-chip" style="left:91.054%"><span class="lab-apps-icon lab-apps-icon--photos"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="0.5" y="0.5" width="19" height="19" rx="4.4" fill="#fbfbfd"/><g opacity="0.85"><ellipse cx="10" cy="6" rx="2.1" ry="3.6" fill="#f6c945"/><ellipse cx="10" cy="14" rx="2.1" ry="3.6" fill="#5ac8fa"/><ellipse cx="6" cy="10" rx="3.6" ry="2.1" fill="#ff5e7a"/><ellipse cx="14" cy="10" rx="3.6" ry="2.1" fill="#7ed957"/><ellipse cx="7.2" cy="7.2" rx="2.1" ry="3.6" transform="rotate(-45 7.2 7.2)" fill="#ff9f43"/><ellipse cx="12.8" cy="12.8" rx="2.1" ry="3.6" transform="rotate(-45 12.8 12.8)" fill="#5e7bff"/><ellipse cx="12.8" cy="7.2" rx="3.6" ry="2.1" transform="rotate(-45 12.8 7.2)" fill="#c86bf0"/><ellipse cx="7.2" cy="12.8" rx="3.6" ry="2.1" transform="rotate(-45 7.2 12.8)" fill="#ffd84d"/></g></svg></span><span class="lab-apps-name">Photos</span></span>
+                              <span class="lab-apps-chip" style="left:103.159%"><span class="lab-apps-icon lab-apps-icon--settings"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="0.5" y="0.5" width="19" height="19" rx="4.4" fill="#8e8e93"/><path d="M10 4.2v1.6M10 14.2v1.6M4.2 10h1.6M14.2 10h1.6M5.9 5.9l1.1 1.1M13 13l1.1 1.1M5.9 14.1 7 13M13 7l1.1-1.1" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/><circle cx="10" cy="10" r="3.9" fill="#ffffff"/><circle cx="10" cy="10" r="1.8" fill="#8e8e93"/></svg></span><span class="lab-apps-name">Settings</span></span>
+                              </span>
+                            </span>
+                            <span class="lab-speak-mask lab-apps-help" id="lab-apps-help"></span>
+                          </span>
                           <span class="phone-island" aria-hidden="true"></span>
                           <span class="phone-sheen" id="lab-sheen" aria-hidden="true"></span>
                         </div>
@@ -445,7 +513,7 @@
         <dl class="hero-ledger">
           <div class="hero-ledger-item">
             <dt>Input</dt>
-            <dd>Air mouse, touchpad, keyboard, dictation, zoom lens</dd>
+            <dd>Air mouse, touchpad, keyboard, Speak dictation, zoom lens</dd>
           </div>
           <div class="hero-ledger-item">
             <dt>Transport</dt>
@@ -463,7 +531,7 @@
       <div class="shell controls-split">
         <div class="controls-sticky">
           <div class="controls-intro">
-            <h2 id="controls-heading">Every control, named on the phone.</h2>
+            <h2 id="controls-heading">Easy Tutorial</h2>
             <p>Hold the question mark and the remote labels every control and gesture.</p>
           </div>
 
@@ -492,8 +560,6 @@
                             <img src="assets/screens/help-portrait-light.png" alt="OpenPointer help overlay showing labels for every gesture and button on an iPhone 17 Pro." width="1206" height="2622" loading="lazy" decoding="async">
                           </picture>
                           <span class="phone-island phone-island--baked" aria-hidden="true"></span>
-                          <span class="reticle" id="help-reticle" aria-hidden="true"></span>
-                          <span class="reticle reticle--secondary" id="help-reticle-2" aria-hidden="true"></span>
                           <span class="phone-sheen" aria-hidden="true"></span>
                         </div>
                       </div>
@@ -503,43 +569,43 @@
               </div>
             </div>
             <div class="help-stage-bar">
-              <p class="caption" id="help-caption" aria-live="polite">Built-in help overlay in portrait mode.</p>
+              <p class="caption">Built-in help overlay in portrait mode.</p>
             </div>
           </div>
         </div>
 
         <div class="controls-index" aria-label="Remote capabilities">
-          <article class="control-item" data-region="air" data-note="Tap and hold the touchpad, point the phone at the screen, and tilt your wrist.">
+          <article class="control-item">
             <h3>Air mouse</h3>
-            <p>Hold the pad, point the top of the phone at the screen, and tilt your wrist to move the cursor. It moves across every connected monitor, and a three-finger tap recenters your aim.</p>
+            <p>Hold the pad, point the top of the phone at the screen, and tilt your wrist to move the cursor. It moves across every connected monitor.</p>
           </article>
 
-          <article class="control-item" data-region="touch" data-note="Slide while holding to fine-tune the cursor, tap to click where it’s pointing, double-tap and hold to drag, or use the edge scroll bar.">
+          <article class="control-item">
             <h3>Touchpad &amp; scroll</h3>
-            <p>Slide while holding to fine-tune the cursor. A quick tap clicks right where the cursor is pointing. Double-tap to double-click, double-tap and hold to drag, or use two fingers to right-click and scroll alongside the edge scroll bar.</p>
+            <p>Slide while holding to fine-tune the cursor. A quick tap clicks right where the cursor is pointing. Double-tap to double-click, double-tap and hold to drag, or use two fingers to scroll. The button below the scroll bar right-clicks.</p>
           </article>
 
-          <article class="control-item" data-region="dictate" data-note="Hold Insert or Replace to talk; let go to preview and tap Send.">
+          <article class="control-item">
             <h3>Dictation</h3>
-            <p>Hold Insert or Replace and speak. Your computer mutes automatically while you talk. Let go to review the text on your phone, where you can edit it, hold again to add more, or clear it. Tap Send to insert it at the cursor or replace the text in the current field.</p>
+            <p>Hold Insert or Replace and speak. Your computer mutes automatically while you talk. Let go to review the text on your phone, where you can edit it, hold again to add more, or clear it. Tap Send to insert it at the cursor or replace the text in the current field. Your text previews are saved, and the History button above the scroll bar reopens them.</p>
           </article>
 
-          <article class="control-item" data-region="keyboard" data-note="Tap Keyboard on the side bar to type; tap Search beside the computer switcher.">
+          <article class="control-item">
             <h3>Keyboard &amp; search</h3>
             <p>Open the phone keyboard to type straight into whatever app you’re using. Tap Search to open Spotlight on Mac, the Start menu on Windows, or your desktop launcher on Linux.</p>
           </article>
 
-          <article class="control-item" data-region="zoom" data-note="Hold Zoom and slide your finger up to zoom in closer.">
+          <article class="control-item">
             <h3>Zoom lens</h3>
             <p>Hold Zoom to bring up a circular magnifier around the cursor. The circle follows the cursor from one display to the next. Slide your finger up to zoom in closer while still aiming with your wrist, and let go to close it.</p>
           </article>
 
-          <article class="control-item" data-region="apps" data-note="Tap Apps to switch between open apps; tap Photo to paste from your camera or library.">
+          <article class="control-item">
             <h3>Apps &amp; photos</h3>
             <p>Tap Apps to jump between open apps on your computer, most recently used first, or hold an app to pin it. Tap Photo to take a picture or pick one from your library and paste it straight into the app you’re using.</p>
           </article>
 
-          <article class="control-item" data-region="switcher" data-note="Once two or more computers are saved, arrows switch which one you’re controlling.">
+          <article class="control-item">
             <h3>Multiple computers</h3>
             <p>Save as many computers as you use. Once two or more are saved, arrows at the bottom of the remote switch which computer you’re controlling. Your cursor, typing, and dictation switch over immediately.</p>
           </article>
@@ -707,6 +773,8 @@
         <a href="#controls">Controls</a>
         <a href="#orientation">Landscape</a>
         <a href="#pairing">Pairing</a>
+        <a href="/support">Support</a>
+        <a href="/privacy">Privacy</a>
       </nav>
     </div>
   </footer>

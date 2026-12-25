@@ -41,9 +41,6 @@ struct RootView: View {
         .onAppear {
             Haptics.prepare()
             model.startAfterLaunch()
-            model.touchMouse.onThreeFingerTap = {
-                model.recenterAirMouse()
-            }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background {

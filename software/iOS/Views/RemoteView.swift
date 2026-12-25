@@ -111,7 +111,7 @@ struct RemoteView: View {
                     keyboardHeight: keyboardLift
                 )
                 let helpFrame = helpButtonFrame(in: geo.size, frames: shownFrames)
-                let keyboardToggle = hidesControlsForKeyboard ? keyboardToggleFrame(in: shownFrames) : nil
+                let keyboardToggle = hidesControlsForKeyboard ? keyboardToggleFrame(in: shownFrames, canvas: geo.size, keyboardHeight: keyboardLift) : nil
                 let pairFrames = searchPairFrames(
                     in: geo,
                     placed: placedFrames,
@@ -132,13 +132,15 @@ struct RemoteView: View {
                 let searchFrame = showsSearchButton ? paired.search : nil
                 let switcherFrame = showsSearchButton ? paired.switcher : nil
                 let historyFrame = historyButtonFrame(frames: shownFrames, canvas: geo.size)
+                let rightClickFrame = rightClickButtonFrame(frames: shownFrames, canvas: geo.size)
                 let padCutouts = padCutoutFrames(
                     switcherFrame: switcherFrame,
                     helpFrame: helpFrame,
                     previewEditFrame: previewEditFrame,
                     keyboardToggle: keyboardToggle,
                     searchFrame: searchFrame,
-                    historyFrame: historyFrame
+                    historyFrame: historyFrame,
+                    rightClickFrame: rightClickFrame
                 )
 
                 FingerSteerGrid(shift: fingerGridShift)
@@ -250,6 +252,14 @@ struct RemoteView: View {
                         .animation(HelpLabels.move, value: showControlLabels)
                 }
 
+                if let rightClickFrame {
+                    rightClickButton(side: rightClickFrame.width)
+                        .frame(width: rightClickFrame.width, height: rightClickFrame.height)
+                        .position(x: rightClickFrame.midX, y: rightClickFrame.midY)
+                        .zIndex(25)
+                        .animation(HelpLabels.move, value: showControlLabels)
+                }
+
                 if let switcherFrame {
                     machineSwitcher(frame: switcherFrame)
                         .position(x: switcherFrame.midX, y: switcherFrame.midY)
@@ -319,8 +329,15 @@ struct RemoteView: View {
             .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { notification in
                 updateKeyboardFrame(from: notification)
             }
-            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { notification in
-                updateKeyboardFrame(from: notification)
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+                keyboardFrame = .zero
+            }
+            .onChange(of: speechPreviewEditable) { _, editable in
+                guard !editable, !showKeyboard else { return }
+                dismissPreviewKeyboard()
+                DispatchQueue.main.async {
+                    if !speechPreviewEditable, !showKeyboard { dismissPreviewKeyboard() }
+                }
             }
             .onReceive(model.voice.objectWillChange.receive(on: DispatchQueue.main)) { _ in
                 speechEpoch += 1
@@ -359,6 +376,10 @@ struct RemoteView: View {
 
     private var showsHistoryButton: Bool {
         !hidesControlsForKeyboard && !showsFocusCarousel && !usingInsertOrReplace && !zoomHolding && !showHistoryMenu
+    }
+
+    private var showsRightClickButton: Bool {
+        showsHistoryButton
     }
 
     /// The control-bar keyboard hides the rails. The preview editor's keyboard leaves them up.
@@ -418,13 +439,30 @@ struct RemoteView: View {
         .accessibilityLabel("History")
     }
 
+    private func rightClickButton(side: CGFloat) -> some View {
+        Button {
+            model.touchMouse.rightClick()
+            Haptics.tick()
+        } label: {
+            RightClickMouseGlyph()
+                .foregroundStyle(Theme.text)
+                .frame(width: side, height: side)
+                .background(Circle().fill(Theme.surfaceRaised))
+                .overlay(Circle().stroke(Theme.hairline, lineWidth: 0.8))
+        }
+        .buttonStyle(.plain)
+        .disabled(!model.isConnected)
+        .accessibilityLabel("Right click")
+    }
+
     private func padCutoutFrames(
         switcherFrame: CGRect?,
         helpFrame: CGRect,
         previewEditFrame: CGRect,
         keyboardToggle: CGRect?,
         searchFrame: CGRect?,
-        historyFrame: CGRect?
+        historyFrame: CGRect?,
+        rightClickFrame: CGRect?
     ) -> [CGRect] {
         var frames: [CGRect] = []
         if let switcherFrame { frames.append(switcherFrame) }
@@ -433,16 +471,33 @@ struct RemoteView: View {
         if let keyboardToggle { frames.append(keyboardToggle) }
         if let searchFrame { frames.append(searchFrame) }
         if let historyFrame { frames.append(historyFrame) }
+        if let rightClickFrame { frames.append(rightClickFrame) }
         return frames
+    }
+
+    private func scrollAccessorySide(_ scroll: CGRect) -> CGFloat {
+        max(34, min(scroll.width, 42))
     }
 
     private func historyButtonFrame(frames: [RailID: CGRect], canvas: CGSize) -> CGRect? {
         guard showsHistoryButton, let scroll = frames[.scroll], scroll.height > 20 else { return nil }
-        let side = max(34, min(scroll.width, 42))
+        let side = scrollAccessorySide(scroll)
         let gap: CGFloat = 8
         var originY = scroll.minY - gap - side
         if originY < 8 {
             originY = 8
+        }
+        let originX = min(max(8, scroll.midX - side / 2), canvas.width - side - 8)
+        return CGRect(x: originX, y: originY, width: side, height: side)
+    }
+
+    private func rightClickButtonFrame(frames: [RailID: CGRect], canvas: CGSize) -> CGRect? {
+        guard showsRightClickButton, let scroll = frames[.scroll], scroll.height > 20 else { return nil }
+        let side = scrollAccessorySide(scroll)
+        let gap: CGFloat = 8
+        var originY = scroll.maxY + gap
+        if originY + side > canvas.height - 8 {
+            originY = canvas.height - 8 - side
         }
         let originX = min(max(8, scroll.midX - side / 2), canvas.width - side - 8)
         return CGRect(x: originX, y: originY, width: side, height: side)
@@ -628,7 +683,11 @@ struct RemoteView: View {
         var next = frames
         for id in [RailID.utilities, .scroll] {
             guard var bar = next[id], bar.height > 1 else { continue }
-            bar.origin.y = speak.minY - gap - bar.height
+            var lift = gap
+            if id == .scroll {
+                lift += scrollAccessorySide(bar) + gap
+            }
+            bar.origin.y = speak.minY - lift - bar.height
             if bar.minY < 8 {
                 bar.origin.y = 8
             }
@@ -940,10 +999,16 @@ struct RemoteView: View {
     }
 
     /// Keyboard slot on the control bar: Connect, Settings, Keyboard, Photo, Hand.
-    private func keyboardToggleFrame(in frames: [RailID: CGRect]) -> CGRect? {
+    /// While the computer keyboard is open, the hide button sits just above the keys.
+    private func keyboardToggleFrame(in frames: [RailID: CGRect], canvas: CGSize, keyboardHeight: CGFloat) -> CGRect? {
         guard let utilities = frames[.utilities], utilities.width > 1, utilities.height > 20 else { return nil }
         let count: CGFloat = 5
         let slot = (utilities.height - (count - 1)) / count
+        if showKeyboard, keyboardHeight > 1 {
+            let height = min(max(slot, 36), RailLayout.cell)
+            let y = max(8, canvas.height - keyboardHeight - 8 - height)
+            return CGRect(x: utilities.minX, y: y, width: utilities.width, height: height)
+        }
         let index: CGFloat = 2
         return CGRect(
             x: utilities.minX,
@@ -1021,6 +1086,7 @@ struct RemoteView: View {
         } else {
             liftControlBar(&next, canvas: canvas)
             expandSpeakRow(&next, canvas: canvas)
+            liftScrollStack(&next, canvas: canvas)
         }
         return next
     }
@@ -1052,6 +1118,40 @@ struct RemoteView: View {
             utilities.origin.y -= min(extra, room)
         }
         frames[.utilities] = utilities
+    }
+
+    /// Portrait help lifts History, the scroll bar, and Right click so their names clear the Search pair and the diagonal speak labels.
+    private func liftScrollStack(_ frames: inout [RailID: CGRect], canvas: CGSize) {
+        guard var scroll = frames[.scroll],
+              let speak = frames[.speak],
+              speak.width > speak.height
+        else { return }
+        let side = scrollAccessorySide(scroll)
+        let gap: CGFloat = 8
+        let stackTop = showsHistoryButton ? scroll.minY - gap - side : scroll.minY
+        let lowestBottom = showsRightClickButton ? scroll.maxY + gap + side : scroll.maxY
+        let lowestMid = showsRightClickButton ? scroll.maxY + gap + side / 2 : scroll.midY
+        let lowestLabelBottom = lowestMid + 11
+        let count = max(speakControlTitles.count, 1)
+        let speakSlot = slotLength(span: speak.width, count: count)
+        let speakSide = portraitSpeakSide(estimated: min(speakSlot, speak.height - 8))
+        let anchorY = speak.midY - speakSide / 2 - Self.portraitLabelGap
+        let longest = speakControlTitles.map { controlLabelWidth($0, size: 12) }.max() ?? 44
+        let rise = (longest + 16) * 0.72
+        var shift = lowestLabelBottom - (anchorY - rise - 10)
+        if showsSearchButton {
+            let pairTop = searchButtonFrame(frames: frames, canvas: canvas, keyboardHeight: 0).minY
+            shift = max(shift, lowestBottom - (pairTop - 12))
+        }
+        guard shift > 1 else { return }
+        let help = helpButtonFrame(in: canvas, frames: frames)
+        let ceiling = scroll.midX > canvas.width / 2 ? help.maxY + 8 : 8
+        let room = max(0, stackTop - ceiling)
+        scroll.origin.y -= min(shift, room)
+        if scroll.minY < 8 {
+            scroll.origin.y = 8
+        }
+        frames[.scroll] = scroll
     }
 
     private func separateScrollbar(_ frames: inout [RailID: CGRect], canvas: CGSize) {
@@ -1183,6 +1283,9 @@ struct RemoteView: View {
             if let utilities = frames[.utilities], utilities.height > 20 {
                 barTop = min(barTop, utilities.minY - 16)
             }
+            if let history = historyButtonFrame(frames: frames, canvas: canvas) {
+                barTop = min(barTop, history.minY - 8)
+            }
             if showsSearchButton {
                 let anchor = searchButtonFrame(frames: frames, canvas: canvas, keyboardHeight: 0)
                 let pair = pairedSearchControls(
@@ -1294,6 +1397,15 @@ struct RemoteView: View {
                 id: "history",
                 title: "History",
                 anchor: CGPoint(x: onLeft ? history.maxX + 8 : history.minX - 8, y: history.midY),
+                style: onLeft ? .trailing : .leading
+            ))
+        }
+        if let rightClick = rightClickButtonFrame(frames: frames, canvas: canvas) {
+            let onLeft = rightClick.midX < canvas.width / 2
+            items.append(ControlCallout(
+                id: "right-click",
+                title: "Right click",
+                anchor: CGPoint(x: onLeft ? rightClick.maxX + 8 : rightClick.minX - 8, y: rightClick.midY),
                 style: onLeft ? .trailing : .leading
             ))
         }
@@ -1611,6 +1723,7 @@ struct RemoteView: View {
     }
 
     private func clearTextPreview() {
+        dismissPreviewKeyboard()
         var snap = Transaction()
         snap.disablesAnimations = true
         withTransaction(snap) {
@@ -1896,7 +2009,10 @@ struct RemoteView: View {
     }
 
     private func sendPreview() {
-        guard model.voice.commitPreview() else { return }
+        let trimmed = model.voice.transcript.trimmingCharacters(in: .whitespacesAndNewlines)
+        if model.voice.previewIsSent { dismissPreviewKeyboard() }
+        let committed = model.voice.commitPreview()
+        guard committed || trimmed.isEmpty else { return }
         // Clear writes local state, so the preview disappears on that tap. Send has to
         // refresh the same way or the sent text can stay up until a later redraw.
         var snap = Transaction()
@@ -1904,6 +2020,15 @@ struct RemoteView: View {
         withTransaction(snap) {
             speakHasMode = false
             speakSelecting = false
+        }
+    }
+
+    private func dismissPreviewKeyboard() {
+        SpeechPadOverlay.dismissActiveEditor()
+        guard !showKeyboard else { return }
+        for scene in UIApplication.shared.connectedScenes {
+            guard let ws = scene as? UIWindowScene else { continue }
+            for w in ws.windows where w.isKeyWindow { w.endEditing(true) }
         }
     }
 
@@ -2095,6 +2220,45 @@ private struct ControlCalloutLabel: View {
                 .fixedSize()
                 .frame(width: 0, height: 0, alignment: .bottom)
         }
+    }
+}
+
+private struct RightClickMouseGlyph: View {
+    var body: some View {
+        Canvas { context, size in
+            let inset: CGFloat = 0.8
+            let rect = CGRect(
+                x: inset,
+                y: inset,
+                width: size.width - inset * 2,
+                height: size.height - inset * 2
+            )
+            let radius = rect.width * 0.48
+            let body = Path(roundedRect: rect, cornerRadius: radius)
+            let buttonBottom = rect.minY + rect.height * 0.42
+            let midX = rect.midX
+            let rightButton = Path(CGRect(
+                x: midX,
+                y: rect.minY,
+                width: rect.maxX - midX,
+                height: buttonBottom - rect.minY
+            ))
+
+            context.drawLayer { layer in
+                layer.clip(to: body)
+                layer.fill(rightButton, with: .foreground)
+            }
+            context.stroke(body, with: .foreground, lineWidth: 1.35)
+
+            var split = Path()
+            split.move(to: CGPoint(x: midX, y: rect.minY + 1.1))
+            split.addLine(to: CGPoint(x: midX, y: buttonBottom))
+            split.move(to: CGPoint(x: rect.minX + 1.1, y: buttonBottom))
+            split.addLine(to: CGPoint(x: rect.maxX - 1.1, y: buttonBottom))
+            context.stroke(split, with: .foreground, style: StrokeStyle(lineWidth: 1.15, lineCap: .round))
+        }
+        .frame(width: 15, height: 18)
+        .accessibilityHidden(true)
     }
 }
 

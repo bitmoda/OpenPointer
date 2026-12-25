@@ -68,7 +68,7 @@ struct SettingsView: View {
                 Section("About") {
                     LabeledContent("App", value: "OpenPointer")
                     LabeledContent("Protocol", value: "v\(ProtocolVersion.current)")
-                    Text("Hold the phone like a remote, point at the screen, and move your wrist. Three-finger tap recenters the pointer.")
+                    Text("Hold the phone like a remote, point at the screen, and move your wrist.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }

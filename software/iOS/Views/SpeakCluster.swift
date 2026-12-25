@@ -701,6 +701,9 @@ struct SpeechPadOverlay: View {
     var yieldFocus: Bool = false
     var onSubmit: () -> Void = {}
 
+    @MainActor
+    static func dismissActiveEditor() { PreviewTextEditor.dismissActiveEditor() }
+
     var body: some View {
         VStack(spacing: 12) {
             if showsMode {
@@ -839,6 +842,12 @@ struct SpeechPadOverlay: View {
 
 /// Edits the speech preview without dropping the keyboard when the rails move up.
 private struct PreviewTextEditor: UIViewRepresentable {
+    @MainActor fileprivate static weak var activeTextView: PreviewTextView?
+    @MainActor static func dismissActiveEditor() {
+        guard let v = activeTextView else { return }
+        v.coordinator?.dismissFocus(v)
+    }
+
     @Binding var text: String
     var fontSize: CGFloat
     var maxHeight: CGFloat
@@ -849,8 +858,9 @@ private struct PreviewTextEditor: UIViewRepresentable {
         Coordinator(text: $text, onSubmit: onSubmit)
     }
 
-    func makeUIView(context: Context) -> UITextView {
-        let view = UITextView()
+    func makeUIView(context: Context) -> PreviewTextView {
+        let view = PreviewTextView()
+        view.coordinator = context.coordinator
         view.delegate = context.coordinator
         view.backgroundColor = .clear
         view.textAlignment = .center
@@ -872,11 +882,12 @@ private struct PreviewTextEditor: UIViewRepresentable {
         return view
     }
 
-    func updateUIView(_ uiView: UITextView, context: Context) {
+    func updateUIView(_ uiView: PreviewTextView, context: Context) {
         let coordinator = context.coordinator
         coordinator.text = $text
         coordinator.onSubmit = onSubmit
         coordinator.yieldFocus = yieldFocus
+        uiView.coordinator = coordinator
         uiView.delegate = coordinator
         if uiView.markedTextRange == nil, uiView.text != text {
             uiView.text = text
@@ -885,16 +896,17 @@ private struct PreviewTextEditor: UIViewRepresentable {
         uiView.textColor = Theme.textUI
         if yieldFocus {
             coordinator.wantsFocus = false
+            coordinator.isBeginning = false
             coordinator.allowResign = true
-            if uiView.isFirstResponder {
-                _ = uiView.resignFirstResponder()
-            }
+            if uiView.isFirstResponder { _ = uiView.resignFirstResponder() }
             coordinator.allowResign = false
-        } else if coordinator.wantsFocus, !coordinator.isBeginning, !uiView.isFirstResponder {
+        } else if coordinator.wantsFocus, !coordinator.isBeginning, !coordinator.isDismantled, !uiView.isFirstResponder {
             coordinator.allowResign = false
             if uiView.window == nil {
-                DispatchQueue.main.async {
-                    guard coordinator.wantsFocus, !coordinator.yieldFocus, !uiView.isFirstResponder else { return }
+                DispatchQueue.main.async { [weak uiView, weak coordinator] in
+                    guard let uiView, let coordinator, !coordinator.isDismantled,
+                          uiView.window != nil, coordinator.wantsFocus,
+                          !coordinator.yieldFocus, !uiView.isFirstResponder else { return }
                     _ = uiView.becomeFirstResponder()
                 }
             } else {
@@ -903,7 +915,7 @@ private struct PreviewTextEditor: UIViewRepresentable {
         }
     }
 
-    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: PreviewTextView, context: Context) -> CGSize? {
         let width = max(proposal.width ?? 1, 1)
         let content = Self.contentHeight(uiView, width: width)
         let cap = max(28, maxHeight)
@@ -924,10 +936,22 @@ private struct PreviewTextEditor: UIViewRepresentable {
         return ceil(measured.height) + 2
     }
 
-    static func dismantleUIView(_ uiView: UITextView, coordinator: Coordinator) {
-        coordinator.isBeginning = false
-        coordinator.allowResign = true
-        _ = uiView.resignFirstResponder()
+    static func dismantleUIView(_ uiView: PreviewTextView, coordinator: Coordinator) {
+        let window = uiView.window
+        coordinator.prepareForRemoval(uiView)
+        if activeTextView === uiView { activeTextView = nil }
+        if let window, !coordinator.yieldFocus { window.endEditing(true) }
+    }
+
+    final class PreviewTextView: UITextView {
+        weak var coordinator: Coordinator?
+        override func willMove(toWindow newWindow: UIWindow?) {
+            if newWindow == nil {
+                coordinator?.prepareForRemoval(self)
+                if PreviewTextEditor.activeTextView === self { PreviewTextEditor.activeTextView = nil }
+            }
+            super.willMove(toWindow: newWindow)
+        }
     }
 
     private func applyFont(_ view: UITextView) {
@@ -947,26 +971,44 @@ private struct PreviewTextEditor: UIViewRepresentable {
         var allowResign = false
         var wantsFocus = false
         var isBeginning = false
+        var isDismantled = false
 
         init(text: Binding<String>, onSubmit: @escaping () -> Void) {
             self.text = text
             self.onSubmit = onSubmit
         }
 
+        @MainActor func dismissFocus(_ textView: UITextView) {
+            wantsFocus = false; isBeginning = false; allowResign = true
+            if textView.isFirstResponder { _ = textView.resignFirstResponder() }
+            if !yieldFocus { textView.window?.endEditing(true) }
+        }
+
+        @MainActor func prepareForRemoval(_ textView: UITextView) {
+            isDismantled = true; wantsFocus = false; isBeginning = false; allowResign = true
+            if textView.isFirstResponder { _ = textView.resignFirstResponder() }
+        }
+
         func textViewShouldBeginEditing(_ textView: UITextView) -> Bool {
-            guard !yieldFocus else { return false }
-            wantsFocus = true
-            isBeginning = true
+            guard !yieldFocus, !isDismantled else { return false }
+            allowResign = false; wantsFocus = true; isBeginning = true
+            if let v = textView as? PreviewTextView { PreviewTextEditor.activeTextView = v }
             return true
         }
 
         func textViewDidBeginEditing(_ textView: UITextView) {
-            wantsFocus = true
-            isBeginning = false
+            wantsFocus = true; isBeginning = false
+            if let v = textView as? PreviewTextView { PreviewTextEditor.activeTextView = v }
         }
 
         func textViewShouldEndEditing(_ textView: UITextView) -> Bool {
-            allowResign || yieldFocus
+            allowResign || yieldFocus || isDismantled || textView.window == nil
+        }
+
+        func textViewDidEndEditing(_ textView: UITextView) {
+            isBeginning = false
+            if allowResign || yieldFocus || isDismantled { wantsFocus = false }
+            if PreviewTextEditor.activeTextView === textView { PreviewTextEditor.activeTextView = nil }
         }
 
         func textViewDidChange(_ textView: UITextView) {

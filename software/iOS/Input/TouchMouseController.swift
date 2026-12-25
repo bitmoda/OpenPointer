@@ -3,8 +3,6 @@ import UIKit
 
 @MainActor
 final class TouchMouseController: ObservableObject {
-    var onThreeFingerTap: (() -> Void)?
-
     private let connection: ConnectionManager
     private var dragging = false
     private var pendingTap: DispatchWorkItem?
@@ -105,12 +103,6 @@ final class TouchMouseController: ObservableObject {
 
     func scroll(dx: CGFloat, dy: CGFloat) {
         connection.sendScroll(dx: Double(dx), dy: Double(dy))
-    }
-
-    func threeFingerTap() {
-        prepareClick()
-        Haptics.tick()
-        onThreeFingerTap?()
     }
 
     /// A tap puts the cursor back where the finger went down. Anything else keeps the movement.

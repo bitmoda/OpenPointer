@@ -44,3 +44,8 @@ android/.cxx/
 .env
 *.pfx
 *.p12
+
+# Android release signing (keep out of git)
+keystore.properties
+*.jks
+*.keystore

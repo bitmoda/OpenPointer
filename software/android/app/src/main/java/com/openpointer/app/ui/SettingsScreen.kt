@@ -80,7 +80,7 @@ fun SettingsScreen(
         Labeled("App", "OpenPointer")
         Labeled("Protocol", "v${ProtocolVersion.current}")
         Text(
-            "Hold the phone like a remote, point at the screen, and move your wrist. Three-finger tap recenters the pointer.",
+            "Hold the phone like a remote, point at the screen, and move your wrist.",
             style = ThemeFont.body(13),
             color = Theme.secondary(),
         )

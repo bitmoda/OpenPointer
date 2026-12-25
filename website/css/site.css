@@ -527,6 +527,7 @@ h1 {
   width: 100%;
   aspect-ratio: 660 / 460;
   display: block;
+  container-type: inline-size;
 }
 
 .lab-svg {
@@ -825,14 +826,13 @@ h1 {
 .lab-phone-anchor {
   position: absolute;
   left: 50%;
-  bottom: -8%;
+  bottom: -19%;
   transform: translateX(-50%);
   z-index: 3;
   pointer-events: none;
 }
 
 .phone-wrap--lab {
-  --screen-w: clamp(124px, 11vw, 152px);
   perspective: 820px;
   perspective-origin: 50% 22%;
 }
@@ -999,26 +999,11 @@ h2 {
 }
 
 .control-item {
-  position: relative;
   display: grid;
   grid-template-columns: 188px minmax(0, 1fr);
   gap: 24px;
   padding: 26px 16px 26px 18px;
   border-bottom: 1px solid var(--rule);
-  cursor: default;
-  transition: background-color 160ms ease, border-color 160ms ease;
-}
-
-.control-item::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: -1px;
-  bottom: -1px;
-  width: 2px;
-  background: var(--blue);
-  opacity: 0;
-  transition: opacity 160ms ease;
 }
 
 .control-item h3 {
@@ -1027,7 +1012,6 @@ h2 {
   font-weight: 600;
   line-height: 1.35;
   letter-spacing: -0.02em;
-  transition: color 160ms ease;
 }
 
 .control-item p {
@@ -1035,37 +1019,6 @@ h2 {
   color: var(--muted);
   font-size: 15px;
   line-height: 1.6;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .control-item {
-    cursor: pointer;
-  }
-
-  .control-item:hover,
-  .control-item:focus-visible,
-  .control-item.is-active {
-    background: var(--surface);
-    border-bottom-color: var(--rule-strong);
-  }
-
-  .control-item:hover::before,
-  .control-item:focus-visible::before,
-  .control-item.is-active::before {
-    opacity: 1;
-  }
-
-  .control-item:hover h3,
-  .control-item:focus-visible h3,
-  .control-item.is-active h3 {
-    color: var(--blue-ink);
-  }
-}
-
-@media (hover: none), (pointer: coarse) {
-  .reticle {
-    display: none;
-  }
 }
 
 /* Band 3: Landscape hardware study */
@@ -1343,6 +1296,12 @@ h2 {
   --screen-w: 292px;
 }
 
+/* Size the hero phone from the monitor stage so browser zoom keeps the same scale. */
+.phone-wrap.phone-wrap--lab {
+  --screen-w: 140px;
+  --screen-w: min(182px, 26.2cqw);
+}
+
 .phone-shadow {
   --sh-x: 22;
   --sh-y: 28;
@@ -1577,30 +1536,6 @@ h2 {
 .phone--land .hw-vol-up { left: 23.8%; width: 7.3%; }
 .phone--land .hw-vol-down { left: 32.8%; width: 7.3%; }
 
-/* Precision interactive reticle on Help specimen (hidden until row hover/focus) */
-.reticle {
-  position: absolute;
-  left: 5%;
-  top: 16%;
-  width: 90%;
-  height: 10%;
-  border: 1.5px solid var(--blue);
-  background: var(--blue-tint);
-  border-radius: 8px;
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    opacity 180ms ease,
-    left 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    top 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    width 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    height 260ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.reticle.is-visible {
-  opacity: 1;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -1608,8 +1543,7 @@ h2 {
 
   .phone-rig,
   .phone-rig--help,
-  .phone-rig--land,
-  .reticle {
+  .phone-rig--land {
     transition: none;
   }
 }
@@ -1632,17 +1566,17 @@ h2 {
   }
 
   .hero-stage-grid {
-    grid-template-columns: 1fr;
-    gap: 28px;
-    padding-bottom: 32px;
+    grid-template-columns: minmax(0, 4.4fr) minmax(0, 5.6fr);
+    gap: 20px;
+    padding-bottom: 28px;
   }
 
-  .lab-stage {
-    max-width: 640px;
+  .hero-body {
+    max-width: none;
   }
 
-  .phone-wrap--lab {
-    --screen-w: clamp(118px, 22vw, 152px);
+  .hero-stage-grid h1 {
+    font-size: clamp(32px, 4.1vw, 48px);
   }
 
   .hero-ledger {
@@ -1725,6 +1659,20 @@ h2 {
     gap: 36px;
   }
 
+  .hero-stage-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding-bottom: 64px;
+  }
+
+  .lab-stage {
+    max-width: 640px;
+  }
+
+  .hero-stage-grid h1 {
+    font-size: clamp(38px, 4.4vw, 62px);
+  }
+
   .hero-lockup {
     gap: 11px;
     margin-bottom: 14px;
@@ -1736,12 +1684,12 @@ h2 {
     height: 36px;
   }
 
-  .phone-wrap--lab {
-    --screen-w: min(100px, 24vw);
+  .phone-wrap.phone-wrap--lab {
+    --screen-w: min(100px, 28cqw);
   }
 
   .lab-phone-anchor {
-    bottom: -9%;
+    bottom: -21%;
   }
 
   .lab-touch {
@@ -1796,4 +1744,391 @@ h2 {
     grid-template-columns: 1fr;
     gap: 14px;
   }
+}
+
+/* ---- Beat 5: Speak (hold Insert to dictate, preview on the phone, Send to the computer) ---- */
+.lab-note-bg {
+  fill: var(--lab-pane);
+  stroke: var(--blue);
+  stroke-width: 0.9;
+  stroke-opacity: 0.55;
+}
+
+.lab-note-accent {
+  fill: var(--blue);
+}
+
+.lab-note-dot {
+  fill: var(--blue);
+}
+
+.lab-note-text {
+  fill: var(--lab-ink);
+  font-family: "Instrument Sans", sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.lab-note-caret {
+  fill: var(--blue);
+}
+
+.lab-dictate {
+  /* Real app Speak screen colors (Theme.background / text / secondary) */
+  --speak-bg: #f7f8fb;
+  --speak-ink: #111111;
+  --speak-muted: #5c6570;
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  opacity: 1;
+  pointer-events: none;
+  font-family: "Instrument Sans", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .lab-dictate {
+    --speak-bg: #000000;
+    --speak-ink: #ffffff;
+    --speak-muted: rgba(255, 255, 255, 0.55);
+  }
+}
+
+:root[data-theme="dark"] .lab-dictate {
+  --speak-bg: #000000;
+  --speak-ink: #ffffff;
+  --speak-muted: rgba(255, 255, 255, 0.55);
+}
+
+/* Patches that hide idle controls the app hides while Insert is held */
+.lab-speak-mask {
+  position: absolute;
+  background: var(--speak-bg);
+  opacity: 0;
+}
+
+.lab-speak-mask--help {
+  left: 92.54%;
+  top: 10.06%;
+  width: 8.6%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.lab-speak-mask--recent {
+  left: 22%;
+  right: 0;
+  top: 82.6%;
+  height: 6.6%;
+}
+
+.lab-speak-mask--insert {
+  left: 24.3%;
+  top: 92.0%;
+  width: 11.4%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.lab-dictate-mode {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 18.72%;
+  transform: translateY(-50%);
+  text-align: center;
+  font-size: calc(var(--screen-w) * 0.046);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--speak-muted);
+  opacity: 0;
+}
+
+.lab-dictate-text {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 22.65%;
+  transform: translateY(-50%);
+  text-align: center;
+  font-size: calc(var(--screen-w) * 0.074);
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--speak-ink);
+  opacity: 0;
+}
+
+/* Insert button lifted out of the bar: large coral circle with white Aa */
+.lab-speak-circle {
+  position: absolute;
+  left: 24.3%;
+  top: 92.0%;
+  width: 30.0%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(255, 97, 107, 0.92);
+  box-shadow: inset 0 0 0 calc(var(--screen-w) * 0.004) #ff616b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%) scale(0.3333);
+  opacity: 0;
+  z-index: 2;
+}
+
+.lab-speak-aa {
+  color: #ffffff;
+  font-size: calc(var(--screen-w) * 0.134);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  transform: translateY(-2%);
+}
+
+/* Insert's mic stays in its slot under the bar and turns coral while dictating */
+.lab-speak-mic {
+  position: absolute;
+  left: 24.32%;
+  top: 96.16%;
+  width: 3.3%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  color: #ff616b;
+  background: var(--speak-bg);
+  opacity: 0;
+}
+
+.lab-speak-mic svg,
+.lab-speak-send svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Return becomes the blue Send button while the preview is ready */
+.lab-speak-send {
+  position: absolute;
+  left: 62.85%;
+  top: 92.0%;
+  width: 10.3%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #62a8f0;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lab-speak-send svg {
+  width: 52%;
+  height: 52%;
+}
+
+.lab-touch.is-held .lab-touch-ring {
+  background: rgba(98, 168, 240, 0.26);
+}
+
+/* ---- Beat 6: Apps (Recent Apps switcher on the phone, the chosen app comes forward on the computer) ---- */
+.lab-win-dot {
+  fill: var(--lab-bar-muted);
+  opacity: 0.7;
+}
+
+.lab-browser-nav {
+  fill: none;
+  stroke: var(--lab-bar-strong);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.75;
+}
+
+.lab-browser-address {
+  fill: var(--lab-screen);
+  stroke: var(--lab-pane-stroke);
+  stroke-width: 0.8;
+}
+
+.lab-browser-lock {
+  fill: var(--lab-bar-muted);
+}
+
+.lab-browser-cta {
+  fill: var(--blue);
+  opacity: 0.9;
+}
+
+.lab-browser-hero {
+  fill: var(--blue);
+  opacity: 0.14;
+}
+
+.lab-browser-hero-dot {
+  fill: var(--blue);
+  opacity: 0.85;
+}
+
+.lab-browser-hero-ring {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 1;
+  opacity: 0.45;
+}
+
+.lab-browser-card-bg {
+  fill: var(--lab-screen);
+  stroke: var(--lab-pane-stroke);
+  stroke-width: 0.8;
+}
+
+.lab-browser-thumb {
+  fill: var(--blue);
+  opacity: 0.22;
+}
+
+/* Real app Recent Apps (FocusCarousel, portrait): the Speak rail stretches left to the side bar,
+   Close on the left, then 40x44pt glass chips with a 20pt icon and an 8pt name. */
+.lab-apps {
+  --speak-bg: #f7f8fb;
+  --speak-ink: #111111;
+  --apps-chip: rgba(255, 255, 255, 0.62);
+  --apps-chip-stroke: rgba(0, 0, 0, 0.12);
+  --apps-current: rgba(0, 0, 0, 0.06);
+  --apps-close: rgba(0, 0, 0, 0.08);
+  --apps-close-stroke: rgba(0, 0, 0, 0.12);
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  font-family: "Instrument Sans", sans-serif;
+  opacity: 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .lab-apps {
+    --speak-bg: #000000;
+    --speak-ink: #ffffff;
+    --apps-chip: rgba(255, 255, 255, 0.11);
+    --apps-chip-stroke: rgba(255, 255, 255, 0.18);
+    --apps-current: rgba(255, 255, 255, 0.08);
+    --apps-close: rgba(255, 255, 255, 0.14);
+    --apps-close-stroke: rgba(255, 255, 255, 0.16);
+  }
+}
+
+:root[data-theme="dark"] .lab-apps {
+  --speak-bg: #000000;
+  --speak-ink: #ffffff;
+  --apps-chip: rgba(255, 255, 255, 0.11);
+  --apps-chip-stroke: rgba(255, 255, 255, 0.18);
+  --apps-current: rgba(255, 255, 255, 0.08);
+  --apps-close: rgba(255, 255, 255, 0.14);
+  --apps-close-stroke: rgba(255, 255, 255, 0.16);
+}
+
+.lab-apps-cover {
+  position: absolute;
+  left: 17.5%;
+  right: 0;
+  top: 88.6%;
+  height: 9.6%;
+  background: var(--speak-bg);
+  opacity: 0;
+}
+
+.lab-apps-strip {
+  position: absolute;
+  left: 5.47%;
+  right: 0;
+  top: 88.6%;
+  height: 9.6%;
+  background: var(--speak-bg);
+  overflow: hidden;
+}
+
+.lab-apps-help {
+  opacity: 1;
+}
+
+.lab-apps-close {
+  position: absolute;
+  left: 6.313%;
+  top: 35.1%;
+  width: 9.95%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--apps-close);
+  box-shadow: inset 0 0 0 calc(var(--screen-w) * 0.002) var(--apps-close-stroke);
+  color: var(--speak-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lab-apps-close svg {
+  width: 40%;
+  height: 40%;
+}
+
+.lab-apps-chip {
+  position: absolute;
+  top: 35.1%;
+  width: 9.95%;
+  height: calc(var(--screen-w) * 0.10945);
+  transform: translate(-50%, -50%);
+  border-radius: calc(var(--screen-w) * 0.02985);
+  background: var(--apps-chip);
+  box-shadow: inset 0 0 0 calc(var(--screen-w) * 0.0022) var(--apps-chip-stroke);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--screen-w) * 0.005);
+  overflow: hidden;
+}
+
+.lab-apps-chip.is-current::after,
+.lab-apps-chip.is-picked::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--apps-current);
+}
+
+.lab-apps-chip.is-current.is-picked-other::after {
+  background: transparent;
+}
+
+.lab-apps-icon {
+  position: relative;
+  z-index: 1;
+  width: calc(var(--screen-w) * 0.04975);
+  height: calc(var(--screen-w) * 0.04975);
+  margin-top: calc(var(--screen-w) * 0.004);
+}
+
+.lab-apps-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: calc(var(--screen-w) * 0.0105);
+}
+
+.lab-apps-name {
+  position: relative;
+  z-index: 1;
+  font-size: calc(var(--screen-w) * 0.0199);
+  line-height: 1;
+  color: var(--speak-ink);
+  white-space: nowrap;
+  letter-spacing: -0.01em;
 }

@@ -242,22 +242,13 @@ final class TouchSurfaceView: UIView {
             cancelTapAnchor()
             return
         }
-        if !moved, airMaxTouches >= 3 || countAtEnd >= 3 {
-            withMouse {
-                $0.cancelScheduledClick()
-                $0.threeFingerTap()
-            }
+        if !moved, airMaxTouches >= 2 || countAtEnd >= 2 {
+            withMouse { $0.cancelScheduledClick() }
+            cancelTapAnchor()
             return
         }
         guard !moved else {
             cancelTapAnchor()
-            return
-        }
-        if airMaxTouches == 2 || countAtEnd == 2 {
-            withMouse {
-                $0.cancelScheduledClick()
-                $0.rightClick()
-            }
             return
         }
         // Pointing starts on touch-down. A quick release is still a click.

@@ -155,11 +155,6 @@ final class AppModel: ObservableObject {
         airMouse.setClutch(false)
     }
 
-    func recenterAirMouse() {
-        airMouse.recenter()
-        Haptics.tick()
-    }
-
     func calibrateAirMouse() {
         airMouse.calibrate()
         Haptics.tick()

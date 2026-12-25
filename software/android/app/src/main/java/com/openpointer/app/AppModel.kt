@@ -53,7 +53,6 @@ class AppModel(context: Context) {
         connection.onMachineSwitch = { airMouse.noteMachineSwitch() }
         settings.onChange = { bump() }
         history.onChange = { bump() }
-        touchMouse.onThreeFingerTap = { recenterAirMouse() }
         updateIdleTimer()
     }
 
@@ -149,11 +148,6 @@ class AppModel(context: Context) {
 
     fun endPointingHold() {
         airMouse.setClutch(false)
-    }
-
-    fun recenterAirMouse() {
-        airMouse.recenter()
-        haptics.tick()
     }
 
     fun calibrateAirMouse() {

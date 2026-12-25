@@ -76,11 +76,20 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -90,6 +99,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.IntOffset
@@ -147,6 +157,7 @@ fun RemoteScreen(model: AppModel) {
     var imeSeen by remember { mutableStateOf(false) }
     val keyboardFocus = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
     var keyboardBuffer by remember { mutableStateOf("\u200B") }
     val helpLabelAlpha by animateFloatAsState(helpLabelOpacity, tween(200), label = "helpFade")
 
@@ -213,6 +224,7 @@ fun RemoteScreen(model: AppModel) {
         val hidesControlsForKeyboard = showKeyboard
         val hidesHelpButton = showsFocusCarousel || usingInsertOrReplace || hidesControlsForKeyboard || showHistoryMenu
         val showsHistoryButton = !hidesControlsForKeyboard && !showsFocusCarousel && !usingInsertOrReplace && !zoomHolding && !showHistoryMenu
+        val showsRightClickButton = showsHistoryButton
         val showsCenteredHoldHint = remoteConnected && !sendingPhoto && !showsSpeechOverlay
         val showsSearchButton = showsCenteredHoldHint && !usingInsertOrReplace && !hidesControlsForKeyboard && !zoomHolding
         val shown = if (showControlLabels) {
@@ -227,6 +239,9 @@ fun RemoteScreen(model: AppModel) {
                     speakTitles(showsFocusCarousel, true, speechPreviewEditable),
                     densityNow.density,
                     densityNow.fontScale,
+                    showsHistoryButton,
+                    showsRightClickButton,
+                    showsSearchButton,
                 ),
                 canvasW,
                 canvasH,
@@ -257,6 +272,9 @@ fun RemoteScreen(model: AppModel) {
                     pairTitles,
                     densityNow.density,
                     densityNow.fontScale,
+                    showsHistoryButton,
+                    showsRightClickButton,
+                    showsSearchButton,
                 ),
                 canvasW,
                 canvasH,
@@ -288,7 +306,7 @@ fun RemoteScreen(model: AppModel) {
             densityNow.fontScale,
         )
         val searchFrame = if (showsSearchButton) paired.first else null
-        val keyboardToggle = if (hidesControlsForKeyboard) keyboardToggleFrame(shown) else null
+        val keyboardToggle = if (hidesControlsForKeyboard) keyboardToggleFrame(shown, canvasH, keyboardHeight) else null
         val screenCenter = screenCenter(canvasWindow, canvasW, canvasH, view.width, view.height, density)
         val showsHoldHint = showsHoldHint(
             showsCenteredHoldHint,
@@ -311,11 +329,13 @@ fun RemoteScreen(model: AppModel) {
         )
         val switcherFrame = if (showsSearchButton) paired.second else null
         val historyFrame = if (showsHistoryButton) historyButtonFrame(shown, canvasW) else null
+        val rightClickFrame = if (showsRightClickButton) rightClickButtonFrame(shown, canvasW, canvasH) else null
         val padCutouts = buildList {
             switcherFrame?.let(::add)
             if (!hidesHelpButton || showControlLabels) add(helpFrame)
             searchFrame?.let(::add)
             historyFrame?.let(::add)
+            rightClickFrame?.let(::add)
             keyboardToggle?.let(::add)
             if (speechPreviewEditable) previewEditFrame?.let(::add)
         }
@@ -687,6 +707,25 @@ fun RemoteScreen(model: AppModel) {
             }
         }
 
+        rightClickFrame?.let { frame ->
+            Box(
+                Modifier
+                    .offset { IntOffset((frame.minX * density).roundToInt(), (frame.minY * density).roundToInt()) }
+                    .size(frame.width.dp)
+                    .clip(CircleShape)
+                    .background(Theme.surfaceRaised())
+                    .border(0.8.dp, Theme.hairline(), CircleShape)
+                    .clickable(enabled = model.isConnected) {
+                        model.touchMouse.rightClick()
+                        model.haptics.tick()
+                    }
+                    .semantics { contentDescription = "Right click" },
+                contentAlignment = Alignment.Center,
+            ) {
+                RightClickMouseIcon(Theme.text(), Modifier.size(18.dp))
+            }
+        }
+
         if (!hidesHelpButton) {
             Box(
                 Modifier
@@ -735,6 +774,7 @@ fun RemoteScreen(model: AppModel) {
                 showsSearch = showsSearchButton,
                 searchFrame = searchFrame,
                 historyFrame = historyFrame,
+                rightClickFrame = rightClickFrame,
                 switcherFrame = switcherFrame,
                 speakIdleSide = speakIdleSide,
                 speakTitles = speakTitleList,
@@ -790,6 +830,12 @@ fun RemoteScreen(model: AppModel) {
                 keyboardFocus.requestFocus()
             } else {
                 focusManager.clearFocus()
+            }
+        }
+        LaunchedEffect(speechPreviewEditable) {
+            if (!speechPreviewEditable && !showKeyboard) {
+                focusManager.clearFocus()
+                keyboardController?.hide()
             }
         }
         LaunchedEffect(hidesRecentApps, remoteConnected) {
@@ -931,6 +977,36 @@ private fun PadScrollBar(model: AppModel) {
 }
 
 @Composable
+private fun RightClickMouseIcon(color: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val inset = 0.8f * density
+        val body = Rect(inset, inset, size.width - inset, size.height - inset)
+        val radius = body.width * 0.48f
+        val path = Path().apply {
+            addRoundRect(
+                androidx.compose.ui.geometry.RoundRect(
+                    rect = body,
+                    cornerRadius = CornerRadius(radius, radius),
+                ),
+            )
+        }
+        val buttonBottom = body.top + body.height * 0.42f
+        val midX = body.center.x
+        clipPath(path) {
+            drawRect(
+                color = color,
+                topLeft = Offset(midX, body.top),
+                size = Size(body.right - midX, buttonBottom - body.top),
+            )
+        }
+        drawPath(path, color = color, style = Stroke(width = 1.35f * density, cap = StrokeCap.Round))
+        val split = 1.15f * density
+        drawLine(color, Offset(midX, body.top + 1.1f * density), Offset(midX, buttonBottom), strokeWidth = split, cap = StrokeCap.Round)
+        drawLine(color, Offset(body.left + 1.1f * density, buttonBottom), Offset(body.right - 1.1f * density, buttonBottom), strokeWidth = split, cap = StrokeCap.Round)
+    }
+}
+
+@Composable
 private fun HelpOverlay(
     frames: Map<RailID, RailRect>,
     canvasW: Float,
@@ -940,6 +1016,7 @@ private fun HelpOverlay(
     showsSearch: Boolean,
     searchFrame: RailRect?,
     historyFrame: RailRect?,
+    rightClickFrame: RailRect?,
     switcherFrame: RailRect?,
     speakIdleSide: Float,
     speakTitles: List<String>,
@@ -963,6 +1040,10 @@ private fun HelpOverlay(
         historyFrame?.let { history ->
             val onLeft = history.midX < canvasW / 2f
             HelpLabel("History", if (onLeft) history.maxX + 8f else history.minX - 8f, history.midY, leading = !onLeft)
+        }
+        rightClickFrame?.let { rightClick ->
+            val onLeft = rightClick.midX < canvasW / 2f
+            HelpLabel("Right click", if (onLeft) rightClick.maxX + 8f else rightClick.minX - 8f, rightClick.midY, leading = !onLeft)
         }
         if (showsSearch && switcherFrame != null) {
             if (landscape) {
@@ -1024,7 +1105,7 @@ private fun HelpOverlay(
                 }
             }
         }
-        val open = helpGuideRect(frames, canvasW, canvasH, landscape, showsSearch, searchSide, switcherFrame, searchFrame)
+        val open = helpGuideRect(frames, canvasW, canvasH, landscape, showsSearch, searchSide, switcherFrame, searchFrame, historyFrame)
         Column(
             Modifier
                 .offset { IntOffset((open.minX * density.density).roundToInt(), (open.minY * density.density).roundToInt()) }
@@ -1138,7 +1219,11 @@ private fun raisePortraitSideBars(frames: Map<RailID, RailRect>, landscape: Bool
     val next = frames.toMutableMap()
     for (id in listOf(RailID.Utilities, RailID.Scroll)) {
         val bar = next[id] ?: continue
-        var y = speak.minY - 8f - bar.height
+        var lift = 8f
+        if (id == RailID.Scroll) {
+            lift += scrollAccessorySide(bar) + 8f
+        }
+        var y = speak.minY - lift - bar.height
         if (y < 8f) y = 8f
         next[id] = bar.copy(y = y)
     }
@@ -1229,14 +1314,29 @@ private fun helpButtonFrame(canvasW: Float, canvasH: Float, landscape: Boolean, 
     return RailRect(4f, 8f, size, size)
 }
 
+private fun scrollAccessorySide(scroll: RailRect): Float {
+    return max(34f, min(scroll.width, 42f))
+}
+
 private fun historyButtonFrame(frames: Map<RailID, RailRect>, canvasW: Float): RailRect? {
     val scroll = frames[RailID.Scroll] ?: return null
     if (scroll.width <= 20f || scroll.height <= 20f) return null
-    val size = max(34f, min(scroll.width, 42f))
+    val size = scrollAccessorySide(scroll)
     val gap = 8f
     val x = (scroll.midX - size / 2f).coerceIn(8f, max(8f, canvasW - size - 8f))
     var y = scroll.minY - gap - size
     if (y < 8f) y = 8f
+    return RailRect(x, y, size, size)
+}
+
+private fun rightClickButtonFrame(frames: Map<RailID, RailRect>, canvasW: Float, canvasH: Float): RailRect? {
+    val scroll = frames[RailID.Scroll] ?: return null
+    if (scroll.width <= 20f || scroll.height <= 20f) return null
+    val size = scrollAccessorySide(scroll)
+    val gap = 8f
+    val x = (scroll.midX - size / 2f).coerceIn(8f, max(8f, canvasW - size - 8f))
+    var y = scroll.maxY + gap
+    if (y + size > canvasH - 8f) y = canvasH - 8f - size
     return RailRect(x, y, size, size)
 }
 
@@ -1277,10 +1377,15 @@ private fun searchButtonFrame(
     return RailRect(zoomX - side / 2f, y - side / 2f, side, side)
 }
 
-private fun keyboardToggleFrame(frames: Map<RailID, RailRect>): RailRect? {
+private fun keyboardToggleFrame(frames: Map<RailID, RailRect>, canvasH: Float, keyboardHeight: Float): RailRect? {
     val utilities = frames[RailID.Utilities] ?: return null
     val count = 5f
     val slot = (utilities.height - (count - 1f)) / count
+    if (keyboardHeight > 1f) {
+        val height = min(max(slot, 36f), RailLayout.cell)
+        val y = max(8f, canvasH - keyboardHeight - 8f - height)
+        return RailRect(utilities.minX, y, utilities.width, height)
+    }
     return RailRect(utilities.minX, utilities.minY + (slot + 1f) * 2f, utilities.width, slot)
 }
 
@@ -1294,6 +1399,9 @@ private fun labelModeFrames(
     speakTitles: List<String>,
     density: Float,
     fontScale: Float,
+    showsHistoryButton: Boolean,
+    showsRightClickButton: Boolean,
+    showsSearchButton: Boolean,
 ): Map<RailID, RailRect> {
     val next = frames.toMutableMap()
     if (landscape) {
@@ -1302,6 +1410,18 @@ private fun labelModeFrames(
     } else {
         liftControlBar(next, canvasW, canvasH, speakIdleSide, speakTitles, density, fontScale)
         expandSpeakRow(next, canvasW, speakTitles)
+        liftScrollStack(
+            next,
+            canvasW,
+            canvasH,
+            speakIdleSide,
+            speakTitles,
+            density,
+            fontScale,
+            showsHistoryButton,
+            showsRightClickButton,
+            showsSearchButton,
+        )
     }
     return next
 }
@@ -1339,6 +1459,48 @@ private fun liftControlBar(
         utilities = utilities.copy(y = utilities.y - min(extra, room))
     }
     frames[RailID.Utilities] = utilities
+}
+
+private fun liftScrollStack(
+    frames: MutableMap<RailID, RailRect>,
+    canvasW: Float,
+    canvasH: Float,
+    speakIdleSide: Float,
+    speakTitles: List<String>,
+    density: Float,
+    fontScale: Float,
+    showsHistoryButton: Boolean,
+    showsRightClickButton: Boolean,
+    showsSearchButton: Boolean,
+) {
+    var scroll = frames[RailID.Scroll] ?: return
+    val speak = frames[RailID.Speak] ?: return
+    if (speak.width <= speak.height) return
+    val side = scrollAccessorySide(scroll)
+    val gap = 8f
+    val stackTop = if (showsHistoryButton) scroll.minY - gap - side else scroll.minY
+    val lowestBottom = if (showsRightClickButton) scroll.maxY + gap + side else scroll.maxY
+    val lowestMid = if (showsRightClickButton) scroll.maxY + gap + side / 2f else scroll.midY
+    val lowestLabelBottom = lowestMid + 11f
+    val count = max(speakTitles.size, 1)
+    val speakSlot = slotLength(speak.width, count)
+    val speakSide = if (speakIdleSide > 1f) speakIdleSide else max(1f, min(speakSlot, speak.height - 8f))
+    val anchorY = speak.midY - speakSide / 2f - 8f
+    val longest = speakTitles.maxOfOrNull { controlLabelWidth(it, 12f, density, fontScale) } ?: 44f
+    val rise = (longest + 16f) * 0.72f
+    var shift = lowestLabelBottom - (anchorY - rise - 10f)
+    if (showsSearchButton) {
+        val searchSide = searchButtonSide(frames, speakIdleSide, speakTitles)
+        val pairTop = searchButtonFrame(frames, canvasW, canvasH, false, searchSide, true, speakTitles).minY
+        shift = max(shift, lowestBottom - (pairTop - 12f))
+    }
+    if (shift <= 1f) return
+    val help = helpButtonFrame(canvasW, canvasH, false, frames)
+    val ceiling = if (scroll.midX > canvasW / 2f) help.maxY + 8f else 8f
+    val room = max(0f, stackTop - ceiling)
+    var y = scroll.y - min(shift, room)
+    if (y < 8f) y = 8f
+    frames[RailID.Scroll] = scroll.copy(y = y)
 }
 
 private fun separateScrollbar(
@@ -1683,6 +1845,7 @@ private fun helpGuideRect(
     searchSide: Float,
     switcherFrame: RailRect?,
     searchFrame: RailRect?,
+    historyFrame: RailRect?,
 ): RailRect {
     if (!landscape) {
         var barTop = canvasH
@@ -1691,6 +1854,9 @@ private fun helpGuideRect(
         }
         frames[RailID.Utilities]?.let { utilities ->
             if (utilities.height > 20f) barTop = min(barTop, utilities.minY - 16f)
+        }
+        historyFrame?.let { history ->
+            barTop = min(barTop, history.minY - 8f)
         }
         if (showsSearch && switcherFrame != null) {
             val rise = (controlLabelWidth("Computer", 12f, 1f, 1f) + 16f) * 0.72f

@@ -1,5 +1,8 @@
 name: OpenPointer
 options:
+  fileTypes:
+    xcprivacy:
+      buildPhase: resources
   bundleIdPrefix: com.openpointer
   deploymentTarget:
     iOS: "17.0"
@@ -63,6 +66,7 @@ targets:
         NSBluetoothAlwaysUsageDescription: OpenPointer uses Bluetooth to control the computer when Wi-Fi cannot reach it.
         NSMicrophoneUsageDescription: OpenPointer uses the microphone to turn your speech into text on the computer.
         NSSpeechRecognitionUsageDescription: OpenPointer converts your speech to text and types it on the connected computer.
+        ITSAppUsesNonExemptEncryption: false
 
   OpenPointerCompanion:
     type: application

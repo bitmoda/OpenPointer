@@ -2,7 +2,6 @@
   const root = document.documentElement;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
-  const desktopPointer = window.matchMedia("(hover: hover) and (pointer: fine)");
 
   /* ---- Theme management (system-first, with optional Auto / Light / Dark cycle) ---- */
   const themeBtn = document.getElementById("theme-toggle");
@@ -117,10 +116,35 @@
     click: document.getElementById("lab-glyph-click"),
     zoom: document.getElementById("lab-glyph-zoom"),
     scroll: document.getElementById("lab-glyph-scroll"),
+    speak: document.getElementById("lab-glyph-speak"),
+    apps: document.getElementById("lab-glyph-apps"),
   };
+  const labScrollClipGroup = labScrollContent ? labScrollContent.parentNode : null;
+  const labDictate = document.getElementById("lab-dictate");
+  const labDictateText = document.getElementById("lab-dictate-text");
+  const labDictateCaret = document.getElementById("lab-dictate-caret");
+  const labDictateMode = document.getElementById("lab-dictate-mode");
+  const labSpeakHelp = document.getElementById("lab-speak-help");
+  const labSpeakRecent = document.getElementById("lab-speak-recent");
+  const labSpeakSlot = document.getElementById("lab-speak-slot");
+  const labSpeakCircle = document.getElementById("lab-speak-circle");
+  const labSpeakMic = document.getElementById("lab-speak-mic");
+  const labSpeakSend = document.getElementById("lab-speak-send");
+  const labNote = document.getElementById("lab-note");
+  const labNoteText = document.getElementById("lab-note-text");
+  const labNoteCaret = document.getElementById("lab-note-caret");
+  const DICTATION = "See you at noon.";
+  const labSwitchApp = document.getElementById("lab-switch-app");
+  const labApps = document.getElementById("lab-apps");
+  const labAppsChips = labApps ? [...labApps.querySelectorAll(".lab-apps-chip")] : [];
+  const labAppsNotes = labAppsChips[0] || null;
+  const labAppsSafari = labAppsChips[1] || null;
+  const labAppsCover = document.getElementById("lab-apps-cover");
+  const labAppsStrip = labApps ? labApps.querySelector(".lab-apps-strip") : null;
+  const labAppsHelp = document.getElementById("lab-apps-help");
 
   if (labStage && labSvg && labRig && labCursor) {
-    const CYCLE = 9600;
+    const CYCLE = 18550; // 6 beats: air mouse, click, zoom lens, scroll, speak (Send held active), apps (Recent Apps switcher)
     const clamp01 = (v) => Math.max(0, Math.min(1, v));
     const lerp = (a, b, t) => a + (b - a) * t;
     const ease = (t) => {
@@ -153,7 +177,7 @@
     }
 
     function renderLabFrame(elapsedMs) {
-      const t = (elapsedMs % CYCLE) / 1000; // 0 .. 9.6s
+      const t = (elapsedMs % CYCLE) / 1000; // 0 .. 18.55s
 
       let cx = 330;
       let cy = 176;
@@ -171,6 +195,29 @@
       let lensX = 204;
       let lensY = 216;
       let scrollPx = 0;
+      let cursorAlpha = 1;
+      let held = false;
+      // Speak beat state
+      let dictateAlpha = 0;
+      let dictateChars = 0;
+      let dictateListening = true;
+      // Speak screen: lifted coral Insert circle, hidden idle controls, Send button
+      let circleLift = 0;
+      let circleOn = 0;
+      let helpHide = 0;
+      let recentHide = 0;
+      let micLit = 0;
+      let sendReady = 0;
+      let speakTouchHide = false;
+      let noteAlpha = 0;
+      let noteChars = 0;
+      let rowsAlpha = 1;
+      // Apps beat state (Recent Apps switcher)
+      let appsAlpha = 0;
+      let appsPicked = false;
+      let switchAlpha = 0;
+      let switchShift = 0;
+      let barHideSafe = 0;
 
       if (t < 2.6) {
         /* Beat 1: Air mouse. Point top of phone up-left toward Target 01 */
@@ -233,7 +280,7 @@
           touchScale = 0.86;
           beamAlpha = 0.95;
         }
-      } else {
+      } else if (t < 9.6) {
         /* Beat 4: Aim right to Index + scroll via right-edge scroll track */
         setActiveGlyph("scroll", "04 SCROLL");
         card1Selected = true;
@@ -244,7 +291,7 @@
           cy = lerp(214, 176, p);
           touchOn = true;
           touchX = lerp(49.8, 91.7, p);
-          touchY = lerp(91.6, 65.5, p);
+          touchY = lerp(91.6, 60.0, p);
           beamAlpha = lerp(0.92, 0.55, p);
         } else if (dt < 2.0) {
           cx = 444;
@@ -253,7 +300,7 @@
           scrollPx = lerp(0, 62, sp);
           touchOn = true;
           touchX = 91.7;
-          touchY = lerp(65.5, 83.5, sp);
+          touchY = lerp(60.0, 77.5, sp);
           touchScale = 0.88;
           beamAlpha = 0.45;
         } else {
@@ -264,6 +311,143 @@
           touchOn = false;
           beamAlpha = lerp(0.45, 0, rp);
         }
+      } else if (t < 14.85) {
+        /* Beat 5: Speak. Cursor lands in the index, hold Insert to dictate,
+           the live preview fills in on the phone, Send inserts it on the computer */
+        setActiveGlyph("speak", "05 SPEAK");
+        card1Selected = true;
+        const dt = t - 9.6;
+        beamAlpha = 0;
+        scrollPx = 0;
+        if (dt < 0.5) {
+          const p = ease(dt / 0.5);
+          cx = lerp(336, 342, p);
+          cy = lerp(186, 160, p);
+          touchOn = true;
+          touchX = lerp(91.7, 24.3, p);
+          touchY = lerp(77.5, 92.0, p);
+          touchScale = 1;
+        } else {
+          cx = 342;
+          cy = 160;
+          touchOn = true;
+          touchX = 24.3;
+          touchY = 92.0;
+          touchScale = 0.92;
+        }
+        // Hold Insert (0.5s .. 1.95s)
+        held = dt >= 0.5 && dt < 1.95;
+        if (held) touchScale = 0.84;
+        dictateAlpha = clamp01((dt - 0.55) / 0.25) * (dt > 4.90 ? 1 - clamp01((dt - 4.90) / 0.25) : 1);
+        dictateListening = dt < 1.95;
+        dictateChars = Math.round(DICTATION.length * clamp01((dt - 0.7) / 1.1));
+        // Insert lifts out of the bar into the large coral circle (follows the finger up),
+        // then springs back into its slot on release
+        const liftIn = ease((dt - 0.5) / 0.34);
+        const liftOut = dt > 1.95 ? ease((dt - 1.95) / 0.3) : 0;
+        circleLift = liftIn * (1 - liftOut);
+        circleOn = clamp01((dt - 0.5) / 0.05) * (dt > 2.2 ? 1 - clamp01((dt - 2.2) / 0.06) : 1);
+        // Help hides for the hold and while the circle returns; recent apps hide while the preview is up
+        helpHide = clamp01((dt - 0.5) / 0.12) * (dt > 2.22 ? 1 - clamp01((dt - 2.22) / 0.15) : 1);
+        recentHide = clamp01((dt - 0.5) / 0.15) * (dt > 4.90 ? 1 - clamp01((dt - 4.90) / 0.15) : 1);
+        micLit = clamp01((dt - 0.52) / 0.12) * (dt > 1.95 ? 1 - clamp01((dt - 1.95) / 0.15) : 1);
+        // Released preview is editable: Return turns into Send until it is tapped
+        // Send tap happens at dt = 3.50, so the blue Send button holds active for ~1.2s before the press
+        const sendTap = 3.5;
+        sendReady = clamp01((dt - 2.2) / 0.12) * (dt > sendTap + 0.12 ? 1 - clamp01((dt - (sendTap + 0.12)) / 0.14) : 1);
+        speakTouchHide = dt >= 0.5 && dt < 2.3;
+        // Release, slide to Send (2.12s .. 2.62s), rest on the active blue Send, then tap Send at 3.5s
+        if (dt >= 2.12 && dt < sendTap + 0.32) {
+          const sp = clamp01((dt - 2.12) / 0.5);
+          touchX = lerp(24.3, 62.9, ease(sp));
+          touchY = 92.0;
+          const tap = dt - sendTap;
+          touchScale = tap < 0 ? 0.95 : tap < 0.1 ? lerp(0.95, 0.72, tap / 0.1) : lerp(0.72, 1.0, clamp01((tap - 0.1) / 0.14));
+        }
+        if (dt >= sendTap + 0.32) {
+          touchOn = dt < sendTap + 0.5;
+          touchX = 62.9;
+          touchY = 92.0;
+        }
+        // Sent text appears in the index on the computer
+        noteAlpha = clamp01((dt - 3.58) / 0.18);
+        rowsAlpha = 1 - 0.92 * clamp01((dt - 3.54) / 0.2);
+        noteChars = Math.round(DICTATION.length * easeOut((dt - 3.62) / 0.36));
+        cursorAlpha = 1 - clamp01((dt - 0.1) / 0.3);
+      } else {
+        /* Beat 6: Apps. Tap the Apps (grid) button, the Recent Apps switcher replaces the Speak bar,
+           tap Safari, the switcher closes and Safari comes forward on the computer */
+        setActiveGlyph("apps", "06 APPS");
+        card1Selected = true;
+        const dt = t - 14.85;
+        beamAlpha = 0;
+        scrollPx = 0;
+        // Preview on the phone clears (14.85 .. 15.10); the sent note stays on the computer
+        dictateAlpha = 1 - clamp01(dt / 0.25);
+        dictateChars = DICTATION.length;
+        helpHide = 0;
+        recentHide = 1 - clamp01(dt / 0.15);
+        noteAlpha = 1;
+        noteChars = DICTATION.length;
+        rowsAlpha = 0.08;
+        cursorAlpha = clamp01((dt - 0.05) / 0.22);
+
+        // Speak bar -> Recent Apps crossfade (real app: 0.11s ease-in out, 0.11s ease-out in)
+        const openTap = 0.95;
+        const pickTap = 2.25;
+        const fadeOut1 = clamp01((dt - (openTap + 0.06)) / 0.11);
+        const fadeIn1 = clamp01((dt - (openTap + 0.17)) / 0.11);
+        const fadeOut2 = clamp01((dt - (pickTap + 0.06)) / 0.11);
+        const fadeIn2 = clamp01((dt - (pickTap + 0.17)) / 0.11);
+        const barHide = fadeOut1 * (1 - fadeIn2);      // idle Speak bar covered
+        barHideSafe = barHide;
+        appsAlpha = fadeIn1 * (1 - fadeOut2);          // switcher visible
+        recentHide = Math.max(recentHide, barHide);
+        // Picked chip stays highlighted while the switcher fades away, like the real pinned highlight
+        appsPicked = dt >= pickTap + 0.02;
+
+        // Finger: from Send across to the Apps button, tap, then up to the Safari chip and tap
+        const APPS_X = 75.66, BAR_Y = 91.97, SAFARI_X = 34.328;
+        if (dt < 0.3) {
+          touchOn = false;
+          touchX = 62.9;
+          touchY = 92.0;
+        } else if (dt < 1.2) {
+          const p = ease((dt - 0.3) / 0.55);
+          touchOn = true;
+          touchX = lerp(62.9, APPS_X, p);
+          touchY = lerp(92.0, BAR_Y, p);
+          const tap = dt - openTap;
+          touchScale = tap < 0 ? 0.95 : tap < 0.1 ? lerp(0.95, 0.72, tap / 0.1) : lerp(0.72, 1.0, clamp01((tap - 0.1) / 0.14));
+        } else if (dt < 1.3) {
+          touchOn = true;
+          touchX = APPS_X;
+          touchY = BAR_Y;
+        } else if (dt < 1.5) {
+          touchOn = false;
+          touchX = APPS_X;
+          touchY = BAR_Y;
+        } else if (dt < pickTap + 0.3) {
+          const p = ease((dt - 1.5) / 0.6);
+          touchOn = true;
+          touchX = lerp(APPS_X, SAFARI_X, p);
+          touchY = BAR_Y;
+          const tap = dt - pickTap;
+          touchScale = tap < 0 ? 0.95 : tap < 0.1 ? lerp(0.95, 0.72, tap / 0.1) : lerp(0.72, 1.0, clamp01((tap - 0.1) / 0.14));
+        } else {
+          touchOn = false;
+          touchX = SAFARI_X;
+          touchY = BAR_Y;
+        }
+
+        // Safari comes forward on the computer just after it is picked
+        switchAlpha = ease(clamp01((dt - (pickTap + 0.14)) / 0.42));
+        switchShift = 10 * (1 - easeOut(clamp01((dt - (pickTap + 0.14)) / 0.5)));
+        // Loop reset: dissolve the browser away before the cycle restarts on the empty workspace
+        const reset = ease(clamp01((dt - 3.12) / 0.46));
+        switchAlpha *= 1 - reset;
+        noteAlpha = 1 - reset;
+        rowsAlpha = lerp(0.08, 1, reset);
       }
 
       /* First-person remote pointing: phone pitched forward (~46deg) toward monitor,
@@ -273,7 +457,7 @@
       const rz = aimX * 21;          // top edge sweeps left/right toward cursor
       const rx = 46 + aimY * 9;      // pitched forward into the monitor like a remote
       const ry = aimX * -8;          // natural wrist roll
-      const bobY = Math.sin((elapsedMs / CYCLE) * Math.PI * 2) * 2.4;
+      const bobY = Math.sin(((elapsedMs % CYCLE) / CYCLE) * Math.PI * 2) * 2.4;
 
       labRig.style.transform =
         `translateY(${bobY.toFixed(2)}px) rotateZ(${rz.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
@@ -292,7 +476,8 @@
 
       /* Touch indicator aligned to exact real app UI coordinates */
       if (labTouch) {
-        labTouch.classList.toggle("is-on", touchOn);
+        labTouch.classList.toggle("is-on", touchOn && !speakTouchHide);
+        labTouch.classList.toggle("is-held", held);
         labTouch.style.left = `${touchX.toFixed(1)}%`;
         labTouch.style.top = `${touchY.toFixed(1)}%`;
         labTouch.style.transform = `translate(-50%, -50%) scale(${touchScale.toFixed(2)})`;
@@ -301,6 +486,54 @@
       /* Desktop cursor (hide extra cursor halo while real ScreenLens aim ring is active) */
       labCursor.setAttribute("transform", `translate(${cx.toFixed(1)}, ${cy.toFixed(1)})`);
       labCursor.classList.toggle("is-zooming", lensAlpha > 0.2);
+      labCursor.style.opacity = cursorAlpha.toFixed(2);
+
+      /* Speak: real app Speak screen (Insert label + live text, lifted coral Aa circle), then the note on the computer */
+      if (labDictate) {
+        const shown = DICTATION.slice(0, dictateChars);
+        if (labDictateText && labDictateText.textContent !== shown) labDictateText.textContent = shown;
+        if (labDictateText) labDictateText.style.opacity = (dictateAlpha * (dictateChars > 0 ? 1 : 0)).toFixed(3);
+        if (labDictateMode) labDictateMode.style.opacity = dictateAlpha.toFixed(3);
+        if (labSpeakHelp) labSpeakHelp.style.opacity = helpHide.toFixed(3);
+        if (labSpeakRecent) labSpeakRecent.style.opacity = recentHide.toFixed(3);
+        if (labSpeakSlot) labSpeakSlot.style.opacity = circleOn.toFixed(3);
+        if (labSpeakMic) labSpeakMic.style.opacity = micLit.toFixed(3);
+        if (labSpeakSend) labSpeakSend.style.opacity = sendReady.toFixed(3);
+        if (labSpeakCircle) {
+          const cxp = lerp(24.3, 41.51, circleLift);
+          const cyp = lerp(92.0, 78.91, circleLift);
+          const cscale = lerp(0.3333, 1, circleLift);
+          labSpeakCircle.style.left = cxp.toFixed(2) + "%";
+          labSpeakCircle.style.top = cyp.toFixed(2) + "%";
+          labSpeakCircle.style.transform = "translate(-50%, -50%) scale(" + cscale.toFixed(4) + ")";
+          labSpeakCircle.style.opacity = circleOn.toFixed(3);
+        }
+      }
+      if (labNote) {
+        labNote.setAttribute("opacity", noteAlpha.toFixed(3));
+        const noteShown = DICTATION.slice(0, noteChars);
+        if (labNoteText && labNoteText.textContent !== noteShown) labNoteText.textContent = noteShown;
+        if (labNoteCaret && labNoteText) {
+          const w = noteShown ? labNoteText.getComputedTextLength() : 0;
+          labNoteCaret.setAttribute("x", (342 + w + 1.5).toFixed(1));
+          labNoteCaret.setAttribute("opacity", noteChars >= DICTATION.length ? "0.9" : "1");
+        }
+      }
+      if (labScrollClipGroup) labScrollClipGroup.setAttribute("opacity", rowsAlpha.toFixed(3));
+
+      /* Apps: Recent Apps switcher on the phone, Safari window brought forward on the computer */
+      if (labApps) {
+        labApps.style.opacity = "1";
+        if (labAppsStrip) labAppsStrip.style.opacity = appsAlpha.toFixed(3);
+        if (labAppsCover) labAppsCover.style.opacity = barHideSafe.toFixed(3);
+        if (labAppsHelp) labAppsHelp.style.opacity = appsAlpha.toFixed(3);
+        if (labAppsSafari) labAppsSafari.classList.toggle("is-picked", appsPicked);
+        if (labAppsNotes) labAppsNotes.classList.toggle("is-picked-other", appsPicked);
+      }
+      if (labSwitchApp) {
+        labSwitchApp.setAttribute("opacity", switchAlpha.toFixed(3));
+        labSwitchApp.setAttribute("transform", "translate(" + switchShift.toFixed(2) + ", 0)");
+      }
 
       /* Optical Portal-blue aiming ray from projected top-center tip of pitched phone to cursor */
       if (labBeam && labBeamGlow && labBeamOrigin && labBeamGroup) {
@@ -439,121 +672,4 @@
       }
     });
   }
-
-  /* ---- Controls ledger <-> Sticky 3D Help specimen (dual reticles) ---- */
-  const controlItems = [...document.querySelectorAll(".control-item")];
-  const helpReticle = document.getElementById("help-reticle");
-  const helpReticle2 = document.getElementById("help-reticle-2");
-  const helpCaption = document.getElementById("help-caption");
-  const defaultCaption = helpCaption ? helpCaption.textContent : "";
-
-  /* Coordinates matched to 1206x2622 help-portrait-light/dark.png */
-  const regions = {
-    air: {
-      primary: { left: 4, top: 15.8, width: 92, height: 7.4 },
-    },
-    touch: {
-      primary: { left: 4, top: 23, width: 92, height: 22.8 },
-      secondary: { left: 73, top: 61, width: 23, height: 27.5 },
-    },
-    dictate: {
-      primary: { left: 10.5, top: 82.5, width: 26.5, height: 14.5 },
-      secondary: { left: 49.5, top: 83.2, width: 13.5, height: 12 },
-    },
-    keyboard: {
-      primary: { left: 4, top: 61, width: 32, height: 5.5 },
-      secondary: { left: 53.5, top: 71.5, width: 15, height: 12.2 },
-    },
-    zoom: {
-      primary: { left: 37, top: 83, width: 13.5, height: 12.2 },
-    },
-    apps: {
-      primary: { left: 75, top: 83, width: 14.2, height: 12.2 },
-      secondary: { left: 4, top: 66.5, width: 26, height: 5.5 },
-    },
-    switcher: {
-      primary: { left: 20, top: 71.5, width: 34, height: 12.2 },
-    },
-  };
-
-  let pinnedItem = null;
-
-  function canInspectControls() {
-    return desktopPointer.matches;
-  }
-
-  function placeReticle(el, box) {
-    if (!el) return;
-    if (!box) {
-      el.classList.remove("is-visible");
-      return;
-    }
-    el.style.left = `${box.left}%`;
-    el.style.top = `${box.top}%`;
-    el.style.width = `${box.width}%`;
-    el.style.height = `${box.height}%`;
-    el.classList.add("is-visible");
-  }
-
-  function showRegion(item) {
-    if (!helpReticle || !helpCaption) return;
-    if (!canInspectControls() || !item) {
-      placeReticle(helpReticle, null);
-      placeReticle(helpReticle2, null);
-      helpCaption.textContent = defaultCaption;
-      controlItems.forEach((el) => el.classList.remove("is-active"));
-      return;
-    }
-
-    const spec = regions[item.dataset.region];
-    if (!spec) return;
-
-    controlItems.forEach((el) => el.classList.toggle("is-active", el === item));
-    placeReticle(helpReticle, spec.primary);
-    placeReticle(helpReticle2, spec.secondary || null);
-    helpCaption.textContent = item.dataset.note || defaultCaption;
-  }
-
-  function syncControlInspectability() {
-    controlItems.forEach((item) => {
-      if (canInspectControls()) item.setAttribute("tabindex", "0");
-      else item.removeAttribute("tabindex");
-    });
-    if (!canInspectControls()) {
-      pinnedItem = null;
-      showRegion(null);
-    }
-  }
-
-  controlItems.forEach((item) => {
-    item.addEventListener("pointerenter", () => {
-      if (canInspectControls()) showRegion(item);
-    });
-    item.addEventListener("focus", () => {
-      if (canInspectControls()) showRegion(item);
-    });
-    item.addEventListener("click", () => {
-      if (!canInspectControls()) return;
-      pinnedItem = pinnedItem === item ? null : item;
-      showRegion(pinnedItem);
-    });
-    item.addEventListener("keydown", (e) => {
-      if (!canInspectControls()) return;
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        pinnedItem = pinnedItem === item ? null : item;
-        showRegion(pinnedItem);
-      }
-    });
-  });
-
-  const controlsIndex = document.querySelector(".controls-index");
-  if (controlsIndex) {
-    controlsIndex.addEventListener("pointerleave", () => {
-      if (canInspectControls()) showRegion(pinnedItem);
-    });
-  }
-
-  syncControlInspectability();
-  desktopPointer.addEventListener("change", syncControlInspectability);
 })();

@@ -38,7 +38,7 @@ fun CalibrationScreen(model: AppModel, onDone: () -> Unit) {
     val instruction = when (phase) {
         CalibrationPhase.Ready -> "Point your phone at the center of the screen, then tap Calibrate and keep it still."
         CalibrationPhase.Holding -> "Keep the phone still…"
-        CalibrationPhase.Done -> "Centered. You can recenter anytime with a three-finger tap."
+        CalibrationPhase.Done -> "Centered."
     }
     val buttonTitle = when (phase) {
         CalibrationPhase.Ready -> "Calibrate"

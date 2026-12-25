@@ -50,7 +50,7 @@ struct CalibrationView: View {
         case .holding:
             return "Keep the phone still…"
         case .done:
-            return "Centered. You can recenter anytime with a three-finger tap."
+            return "Centered."
         }
     }
 
